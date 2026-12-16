@@ -81,7 +81,7 @@
     .button.primary { border-color: var(--green); background: var(--green); color: #17200f; font-weight: 750; }
     .button.primary:hover { background: #c8ff82; }
     .button.danger:hover { border-color: #e48c82; color: #ffb7ae; }
-    .button:focus-visible, input:focus-visible, select:focus-visible, .favorite:focus-visible {
+    .button:focus-visible, input:focus-visible, select:focus-visible, .favorite:focus-visible, .slider-lock:focus-visible {
       outline: 2px solid var(--green);
       outline-offset: 3px;
     }
@@ -169,7 +169,7 @@
       border-color: #d3ac46;
       box-shadow: inset 0 0 0 1px rgb(240 199 94 / 30%), 0 0 21px rgb(240 199 94 / 7%);
     }
-    .card-head { display: flex; align-items: center; gap: 13px; min-height: 54px; padding-right: 35px; }
+    .card-head { display: flex; align-items: center; gap: 13px; min-height: 54px; padding-right: 68px; }
     .medal-icon {
       --tier-color: #657369;
       position: relative;
@@ -212,6 +212,23 @@
       font-size: 20px;
     }
     .favorite:hover, .favorite.active { color: var(--gold); }
+    .slider-lock {
+      position: absolute;
+      top: 17px;
+      right: 46px;
+      display: grid;
+      width: 28px;
+      height: 31px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #77847a;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .slider-lock:hover, .slider-lock[aria-pressed="true"] { color: var(--green); }
     .tier-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 17px 0 8px; }
     .tier-pill { padding: 3px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
     .tier-pill[data-tier="Bronze"] { border-color: rgb(200 137 85 / 60%); color: var(--bronze); }
@@ -220,15 +237,64 @@
     .tier-pill[data-tier="Platinum"] { border-color: rgb(156 226 235 / 60%); color: var(--platinum); }
     .next-target { color: var(--muted); font-size: 11px; text-align: right; }
     .next-target strong { color: var(--text); }
-    .progress-track { height: 5px; overflow: hidden; border-radius: 9px; background: #334138; }
-    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .2s ease; }
-    .progress-fill[data-tier="Bronze"] { background: var(--bronze); }
-    .progress-fill[data-tier="Silver"] { background: var(--silver); }
-    .progress-fill[data-tier="Gold"] { background: var(--gold); }
-    .progress-fill[data-tier="Platinum"] { background: var(--platinum); }
+    .progress-slider {
+      --fill-color: var(--green);
+      width: 100%;
+      height: 22px;
+      margin: 0;
+      appearance: none;
+      background: transparent;
+      cursor: not-allowed;
+    }
+    .progress-slider:disabled { opacity: 1; }
+    .progress-slider:enabled { cursor: grab; }
+    .progress-slider:active:enabled { cursor: grabbing; }
+    .progress-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9px;
+      background: linear-gradient(to right, var(--fill-color) var(--progress), #334138 var(--progress));
+    }
+    .progress-slider::-moz-range-track { height: 6px; border-radius: 9px; background: #334138; }
+    .progress-slider::-moz-range-progress { height: 6px; border-radius: 9px; background: var(--fill-color); }
+    .progress-slider::-webkit-slider-thumb {
+      width: 16px;
+      height: 16px;
+      margin-top: -5px;
+      appearance: none;
+      border: 2px solid #17200f;
+      border-radius: 50%;
+      background: var(--fill-color);
+      box-shadow: 0 0 0 2px var(--fill-color);
+    }
+    .progress-slider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 2px solid #17200f;
+      border-radius: 50%;
+      background: var(--fill-color);
+      box-shadow: 0 0 0 2px var(--fill-color);
+    }
+    .progress-slider[data-tier="Bronze"] { --fill-color: var(--bronze); }
+    .progress-slider[data-tier="Silver"] { --fill-color: var(--silver); }
+    .progress-slider[data-tier="Gold"] { --fill-color: var(--gold); }
+    .progress-slider[data-tier="Platinum"] { --fill-color: var(--platinum); }
     .counter { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; }
     .counter-label { color: var(--muted); font-size: 11px; }
     .counter-controls { display: flex; align-items: center; gap: 6px; }
+    .tier-action { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .card-reset {
+      min-height: 29px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .card-reset:hover:not(:disabled) { border-color: #e48c82; color: #ffb7ae; }
+    .card-reset:disabled { opacity: .38; cursor: not-allowed; }
     .step {
       width: 29px;
       height: 29px;
@@ -245,6 +311,20 @@
     }
     .step:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
     .step:disabled { opacity: .38; cursor: not-allowed; }
+    .tier-up {
+      min-height: 29px;
+      padding: 0 9px;
+      border: 1px solid rgb(183 243 107 / 35%);
+      border-radius: 8px;
+      background: rgb(183 243 107 / 8%);
+      color: var(--green);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tier-up:hover:not(:disabled) { border-color: var(--green); background: rgb(183 243 107 / 15%); }
+    .tier-up:disabled { opacity: .38; cursor: not-allowed; }
     .count-input {
       width: 88px;
       height: 30px;
@@ -300,7 +380,8 @@
       .medal-grid { grid-template-columns: 1fr; gap: 10px; }
       .medal-card { padding: 15px; }
       .favorite { top: 15px; right: 13px; }
-      .card-head { padding-right: 30px; }
+      .slider-lock { top: 15px; right: 44px; }
+      .card-head { padding-right: 65px; }
       .results-line { padding-top: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -318,6 +399,7 @@
       <nav class="menu" aria-label="Save options">
         <button class="button" id="export-button" type="button" title="Export your medal save">⇧ <span class="word">Export</span></button>
         <button class="button" id="import-button" type="button" title="Import a medal save">⇩ <span class="word">Import</span></button>
+        <button class="button" id="unlock-all-button" type="button" aria-pressed="false" title="Unlock all medal progress sliders">🔒 <span class="word">Unlock all</span></button>
         <button class="button danger" id="reset-button" type="button" title="Reset all medal progress">↺ <span class="word">Reset</span></button>
         <input class="sr-only" id="import-file" type="file" accept="application/json,.json">
       </nav>
@@ -466,6 +548,9 @@
     const favoritesFilter = document.getElementById("favorites-filter");
     const toast = document.getElementById("toast");
     let toastTimer;
+    let unlockedMedalId = null;
+    let allSlidersUnlocked = false;
+    let medalOrder = [];
 
     function readSavedState() {
       try {
@@ -508,6 +593,14 @@
       return new Intl.NumberFormat().format(value);
     }
 
+    function completionRatio(medal, progress = entryFor(medal.id).progress) {
+      return Math.min(progress, medal.targets[3]) / medal.targets[3];
+    }
+
+    function updateMedalOrder() {
+      medalOrder = [...MEDALS].sort((a, b) => completionRatio(b) - completionRatio(a) || a.name.localeCompare(b.name));
+    }
+
     function renderCard(medal) {
       const entry = entryFor(medal.id);
       const tierIndex = getTier(entry.progress, medal.targets);
@@ -516,23 +609,22 @@
       const nextText = nextIndex >= tiers.length
         ? "All tiers complete"
         : `Next: <strong>${tiers[nextIndex]}</strong> at ${formatNumber(medal.targets[nextIndex])}`;
-      const start = tierIndex < 0 ? 0 : medal.targets[tierIndex];
-      const progressPercent = nextIndex >= tiers.length
-        ? 100
-        : Math.max(0, Math.min(100, ((entry.progress - start) / (medal.targets[nextIndex] - start)) * 100));
+      const sliderMax = Math.max(entry.progress, medal.targets[3]);
+      const sliderPercent = completionRatio(medal, entry.progress) * 100;
+      const sliderUnlocked = allSlidersUnlocked || unlockedMedalId === medal.id;
       const safeName = escapeHtml(medal.name);
       const safeTask = escapeHtml(medal.task);
 
       return `<article class="medal-card${entry.favorite ? " is-favorite" : ""}" data-id="${medal.id}">
         <button class="favorite${entry.favorite ? " active" : ""}" type="button" aria-label="${entry.favorite ? "Remove" : "Add"} ${safeName} ${entry.favorite ? "from" : "to"} favorites" aria-pressed="${entry.favorite}" title="${entry.favorite ? "Remove from" : "Add to"} favorites">${entry.favorite ? "★" : "☆"}</button>
+        <button class="slider-lock" type="button" aria-label="${sliderUnlocked ? "Lock" : "Unlock"} ${safeName} progress slider" aria-pressed="${sliderUnlocked}" title="${sliderUnlocked ? "Lock" : "Unlock"} progress slider">${sliderUnlocked ? "🔓" : "🔒"}</button>
         <div class="card-head">
           <span class="medal-icon" data-tier="${tier}" aria-label="${tier} medal">${tierIndex < 0 ? "·" : tierSymbols[tierIndex]}</span>
           <div class="card-title"><h2 title="${safeName}">${safeName}</h2><p>${safeTask}</p></div>
         </div>
         <div class="tier-row"><span class="tier-pill" data-tier="${tier}">${tier === "None" ? "No tier" : tier}</span><span class="next-target">${nextText}</span></div>
-        <div class="progress-track" role="progressbar" aria-label="${safeName} progress" aria-valuemin="0" aria-valuemax="${nextIndex >= tiers.length ? medal.targets[3] : medal.targets[nextIndex]}" aria-valuenow="${entry.progress}">
-          <div class="progress-fill" data-tier="${tier}" style="width:${progressPercent}%"></div>
-        </div>
+        <label class="sr-only" for="progress-${medal.id}">${safeName} progress slider</label>
+        <input class="progress-slider" id="progress-${medal.id}" type="range" min="0" max="${sliderMax}" step="1" value="${entry.progress}" style="--progress:${sliderPercent}%" data-tier="${tier}" aria-label="${safeName} progress" aria-valuemin="0" aria-valuemax="${sliderMax}" aria-valuenow="${entry.progress}" ${sliderUnlocked ? "" : "disabled"}>
         <div class="counter"><span class="counter-label">Current progress</span>
           <div class="counter-controls">
             <button class="step decrement" type="button" aria-label="Decrease ${safeName} progress" ${entry.progress === 0 ? "disabled" : ""}>−</button>
@@ -540,6 +632,10 @@
             <input class="count-input" id="count-${medal.id}" type="number" min="0" step="1" inputmode="numeric" value="${entry.progress}" aria-label="${safeName} current progress">
             <button class="step increment" type="button" aria-label="Increase ${safeName} progress">+</button>
           </div>
+        </div>
+        <div class="tier-action">
+          <button class="card-reset" type="button" aria-label="Reset ${safeName} progress" title="Reset ${safeName} progress" ${entry.progress === 0 ? "disabled" : ""}>↺ Reset</button>
+          <button class="tier-up" type="button" aria-label="${nextIndex >= tiers.length ? `${safeName} already has Platinum` : `Set ${safeName} progress to ${tiers[nextIndex]} (${formatNumber(medal.targets[nextIndex])})`}" ${nextIndex >= tiers.length ? "disabled" : ""}>${nextIndex >= tiers.length ? "Max tier" : `Reach ${tiers[nextIndex]}`}</button>
         </div>
       </article>`;
     }
@@ -554,7 +650,7 @@
       const query = searchInput.value.trim().toLocaleLowerCase();
       const category = categoryFilter.value;
       const onlyFavorites = favoritesFilter.checked;
-      const visible = MEDALS.filter((medal) => {
+      const visible = medalOrder.filter((medal) => {
         const entry = entryFor(medal.id);
         return (category === "all" || medal.category === category)
           && (!onlyFavorites || entry.favorite)
@@ -611,9 +707,40 @@
         updateProgress(medal.id, entry.progress + 1);
       } else if (button.classList.contains("decrement")) {
         updateProgress(medal.id, Math.max(0, entry.progress - 1));
+      } else if (button.classList.contains("card-reset")) {
+        if (window.confirm(`Reset ${medal.name} progress?`)) updateProgress(medal.id, 0);
+      } else if (button.classList.contains("tier-up")) {
+        const tierIndex = getTier(entry.progress, medal.targets) + 1;
+        if (tierIndex < tiers.length) updateProgress(medal.id, medal.targets[tierIndex]);
+      } else if (button.classList.contains("slider-lock")) {
+        if (allSlidersUnlocked) allSlidersUnlocked = false;
+        unlockedMedalId = unlockedMedalId === medal.id ? null : medal.id;
+        updateUnlockButton();
+        render();
       }
     });
 
+    grid.addEventListener("input", (event) => {
+      if (event.target.classList.contains("progress-slider")) {
+        const slider = event.target;
+        const card = slider.closest(".medal-card");
+        const countInput = card && card.querySelector(".count-input");
+        if (countInput) countInput.value = slider.value;
+        slider.style.setProperty("--progress", `${(Number(slider.value) / Number(slider.max)) * 100}%`);
+        slider.setAttribute("aria-valuenow", slider.value);
+      }
+    });
+    grid.addEventListener("change", (event) => {
+      if (event.target.classList.contains("progress-slider")) {
+        const card = event.target.closest(".medal-card");
+        if (card) {
+          const sliderId = event.target.id;
+          updateProgress(card.dataset.id, event.target.value);
+          const updatedSlider = document.getElementById(sliderId);
+          if (updatedSlider && !updatedSlider.disabled) updatedSlider.focus();
+        }
+      }
+    });
     grid.addEventListener("change", (event) => {
       if (event.target.classList.contains("count-input")) {
         const card = event.target.closest(".medal-card");
@@ -626,9 +753,26 @@
         event.target.blur();
       }
     });
-    searchInput.addEventListener("input", render);
+    searchInput.addEventListener("input", () => {
+      updateMedalOrder();
+      render();
+    });
     categoryFilter.addEventListener("change", render);
     favoritesFilter.addEventListener("change", render);
+
+    function updateUnlockButton() {
+      const button = document.getElementById("unlock-all-button");
+      button.setAttribute("aria-pressed", allSlidersUnlocked);
+      button.innerHTML = `${allSlidersUnlocked ? "🔓" : "🔒"} <span class="word">${allSlidersUnlocked ? "Lock all" : "Unlock all"}</span>`;
+      button.title = `${allSlidersUnlocked ? "Lock" : "Unlock"} all medal progress sliders`;
+    }
+
+    document.getElementById("unlock-all-button").addEventListener("click", () => {
+      allSlidersUnlocked = !allSlidersUnlocked;
+      unlockedMedalId = null;
+      updateUnlockButton();
+      render();
+    });
 
     document.getElementById("export-button").addEventListener("click", () => {
       const backup = {
@@ -675,6 +819,7 @@
         for (const id of Object.keys(state)) delete state[id];
         Object.assign(state, nextState);
         persist();
+        updateMedalOrder();
         render();
         showToast("Medal save imported.");
       } catch (error) {
