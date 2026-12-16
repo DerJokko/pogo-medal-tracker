@@ -819,7 +819,6 @@
         for (const id of Object.keys(state)) delete state[id];
         Object.assign(state, nextState);
         persist();
-        updateMedalOrder();
         render();
         showToast("Medal save imported.");
       } catch (error) {
@@ -838,6 +837,7 @@
       showToast("All medal progress reset.");
     });
 
+    updateMedalOrder();
     render();
   </script>
 </body>
