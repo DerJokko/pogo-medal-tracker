@@ -13,6 +13,12 @@ A lightweight, mobile-friendly medal tracker for Pokémon GO. It runs entirely i
 - Export a JSON backup, import a save on another browser, or reset all data.
 - Use the responsive layout on desktop and mobile.
 
+## Project files
+
+- `index.html` contains the page structure and markup.
+- `styles.css` contains the responsive layout and visual styles.
+- `app.js` contains medal data, localization, sorting, state, and interactions.
+
 ## Run locally
 
 Open `index.html` in a modern browser. For consistent storage behavior across browsers, you can also serve the folder with any static web server.
