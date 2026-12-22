@@ -32,4 +32,17 @@ The medal list and tier targets are included in `index.html`; the site makes no 
 
 Medal information can change as Pokémon GO is updated. The catalog order and targets were cross-checked against the community-maintained [Pokémon GO medal reference](https://github.com/lanechase34/pogotracker/blob/main/app/database/seeds/resources/medals.json), [Bulbapedia's medal overview](https://bulbapedia.bulbagarden.net/wiki/Medal_(GO)), and [Serebii's medal list](https://www.serebii.net/pokemongo/medals.shtml). Current in-game values take precedence over outdated Eurogamer or Serebii values when sources conflict.
 
+## In-game sorting
+
+The central `MEDAL_GAME_MASTER` table in `index.html` stores each medal's Badge enum ID, original Game-Master-derived sort value, category, and type-medal position. Core and type enum IDs were checked against the latest PokeMiners [Game Master](https://github.com/PokeMiners/game_masters).
+
+The reconstruction uses a rank-scaled score:
+
+- Standard and Pokédex medals: `gameMasterOrder * rankFactor`
+- Type medals: `10000 + typeOrder * rankFactor`
+- Rank factors: no tier `1.00`, Bronze `0.82`, Silver `0.64`, Gold `0.46`, Platinum `0.28`
+- Unknown medals receive a stable fallback order and remain visible
+
+Type medals therefore remain after all standard medals, while the original 18-type order is retained within that group. Progress changes immediately recalculate the order. The exact rank multipliers in the Silph Road community reconstruction could not be accessed directly in this environment, so the factor values are a documented reconstruction rather than a claim of a verified Niantic implementation detail.
+
 This is an unofficial fan-made tool and is not affiliated with or endorsed by Niantic, Nintendo, or The Pokémon Company.

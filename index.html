@@ -453,20 +453,6 @@
 
   <script>
     "use strict";
-    const MEDAL_DISPLAY_ORDER = [
-      "Jogger", "Kanto", "Collector", "Scientist", "Breeder", "Backpacker", "Sightseer", "Fisher",
-      "Battle Girl", "Ace Trainer", "Youngster", "Pikachu Fan", "Unown", "Johto", "Champion",
-      "Battle Legend", "Berry Master", "Gym Leader", "Hoenn", "Pokémon Ranger", "Idol", "Gentleman",
-      "Pilot", "Sinnoh", "Great League Veteran", "Ultra League Veteran", "Master League Veteran",
-      "Cameraman", "Unova", "Purifier", "Hero", "Ultra Hero", "Best Buddy", "Wayfarer", "Kalos",
-      "Alola", "Galar", "Hisui", "Triathlete", "Rising Star", "Rising Star Duo", "Picnicker",
-      "Successor", "Mega Evolution Guru", "Friend Finder", "Raid Expert", "Tiny Pokémon Collector",
-      "Jumbo Pokémon Collector", "Vivillon Collector", "Expert Navigator", "Paldea", "Showcase Star",
-      "Community Member", "Life of the Party", "Bug Catcher", "Delinquent", "Dragon Tamer", "Rocker",
-      "Fairy-Tale Girl", "Black Belt", "Kindler", "Bird Keeper", "Hex Maniac", "Gardener",
-      "Ruin Maniac", "Skier", "Schoolkid", "Punk Girl", "Psychic", "Hiker", "Rail Staff", "Swimmer"
-    ];
-
     const MEDAL_NAMES_DE = {
       "Jogger": "Jogger", "Kanto": "Kanto", "Collector": "Sammler", "Scientist": "Forscher",
       "Breeder": "Züchter", "Backpacker": "Rucksacktourist", "Sightseer": "Sehenswürdigkeiten",
@@ -558,6 +544,84 @@
       }
     };
 
+    const MEDAL_GAME_MASTER = {
+      "Jogger": { id: "BADGE_TRAVEL_KM", order: 1, category: "Standard" },
+      "Kanto": { id: "BADGE_POKEDEX_ENTRIES", order: 2, category: "Pokedex" },
+      "Collector": { id: "BADGE_CAPTURE_TOTAL", order: 3, category: "Standard" },
+      "Scientist": { id: "BADGE_EVOLVED_TOTAL", order: 4, category: "Standard" },
+      "Breeder": { id: "BADGE_HATCHED_TOTAL", order: 5, category: "Standard" },
+      "Backpacker": { id: "BADGE_POKESTOPS_VISITED", order: 6, category: "Standard" },
+      "Sightseer": { id: "BADGE_UNIQUE_POKESTOPS", order: 7, category: "Standard" },
+      "Fisher": { id: "BADGE_BIG_MAGIKARP", order: 8, category: "Standard" },
+      "Battle Girl": { id: "BADGE_BATTLE_ATTACK_WON", order: 9, category: "Battle" },
+      "Ace Trainer": { id: "BADGE_BATTLE_TRAINING_WON", order: 10, category: "Battle" },
+      "Youngster": { id: "BADGE_SMALL_RATTATA", order: 11, category: "Standard" },
+      "Pikachu Fan": { id: "BADGE_PIKACHU", order: 12, category: "Standard" },
+      "Unown": { id: "BADGE_UNOWN", order: 13, category: "Standard" },
+      "Johto": { id: "BADGE_POKEDEX_ENTRIES_GEN2", order: 14, category: "Pokedex" },
+      "Champion": { id: "BADGE_RAID_BATTLE_WON", order: 15, category: "Battle" },
+      "Battle Legend": { id: "BADGE_LEGENDARY_BATTLE_WON", order: 16, category: "Battle" },
+      "Berry Master": { id: "BADGE_BERRIES_FED", order: 17, category: "Standard" },
+      "Gym Leader": { id: "BADGE_HOURS_DEFENDED", order: 18, category: "Battle" },
+      "Hoenn": { id: "BADGE_POKEDEX_ENTRIES_GEN3", order: 19, category: "Pokedex" },
+      "Pokémon Ranger": { id: "BADGE_CHALLENGE_QUESTS", order: 20, category: "Standard" },
+      "Idol": { id: "BADGE_MAX_LEVEL_FRIENDS", order: 21, category: "Standard" },
+      "Gentleman": { id: "BADGE_TRADING", order: 22, category: "Standard" },
+      "Pilot": { id: "BADGE_TRADING_DISTANCE", order: 23, category: "Standard" },
+      "Sinnoh": { id: "BADGE_POKEDEX_ENTRIES_GEN4", order: 24, category: "Pokedex" },
+      "Great League Veteran": { id: "BADGE_GREAT_LEAGUE", order: 25, category: "Battle" },
+      "Ultra League Veteran": { id: "BADGE_ULTRA_LEAGUE", order: 26, category: "Battle" },
+      "Master League Veteran": { id: "BADGE_MASTER_LEAGUE", order: 27, category: "Battle" },
+      "Cameraman": { id: "BADGE_PHOTOBOMB", order: 28, category: "Standard" },
+      "Unova": { id: "BADGE_POKEDEX_ENTRIES_GEN5", order: 29, category: "Pokedex" },
+      "Purifier": { id: "BADGE_POKEMON_PURIFIED", order: 30, category: "Standard" },
+      "Hero": { id: "BADGE_ROCKET_GRUNTS_DEFEATED", order: 31, category: "Battle" },
+      "Ultra Hero": { id: "BADGE_ROCKET_GIOVANNI_DEFEATED", order: 32, category: "Battle" },
+      "Best Buddy": { id: "BADGE_BUDDY_BEST", order: 33, category: "Standard" },
+      "Wayfarer": { id: "BADGE_WAYFARER", order: 34, category: "Standard" },
+      "Kalos": { id: "BADGE_POKEDEX_ENTRIES_GEN6", order: 35, category: "Pokedex" },
+      "Alola": { id: "BADGE_POKEDEX_ENTRIES_GEN7", order: 36, category: "Pokedex" },
+      "Galar": { id: "BADGE_POKEDEX_ENTRIES_GEN8", order: 37, category: "Pokedex" },
+      "Hisui": { id: "BADGE_POKEDEX_ENTRIES_GEN8A", order: 38, category: "Pokedex" },
+      "Triathlete": { id: "BADGE_7_DAY_STREAKS", order: 39, category: "Standard" },
+      "Rising Star": { id: "BADGE_UNIQUE_RAID_BOSSES_DEFEATED", order: 40, category: "Battle" },
+      "Rising Star Duo": { id: "BADGE_RAIDS_WITH_FRIENDS", order: 41, category: "Battle" },
+      "Picnicker": { id: "BADGE_POKEMON_CAUGHT_AT_YOUR_LURES", order: 42, category: "Standard" },
+      "Successor": { id: "BADGE_TOTAL_MEGA_EVOS", order: 43, category: "Standard" },
+      "Mega Evolution Guru": { id: "BADGE_UNIQUE_MEGA_EVOS", order: 44, category: "Standard" },
+      "Friend Finder": { id: "BADGE_TRAINERS_REFERRED", order: 45, category: "Standard" },
+      "Raid Expert": { id: "BADGE_RAID_BATTLE_STAT", order: 46, category: "Battle" },
+      "Tiny Pokémon Collector": { id: "BADGE_CAPTURE_SMALL_POKEMON", order: 47, category: "Standard" },
+      "Jumbo Pokémon Collector": { id: "BADGE_CAPTURE_LARGE_POKEMON", order: 48, category: "Standard" },
+      "Vivillon Collector": { id: "BADGE_BUTTERFLY_COLLECTOR", order: 49, category: "Standard" },
+      "Expert Navigator": { id: "BADGE_TOTAL_ROUTE_PLAY", order: 50, category: "Standard" },
+      "Paldea": { id: "BADGE_POKEDEX_ENTRIES_GEN9", order: 51, category: "Pokedex" },
+      "Showcase Star": { id: "BADGE_MAX_SIZE_FIRST_PLACE_WIN", order: 52, category: "Standard" },
+      "Community Member": { id: "BADGE_CHECK_INS", order: 53, category: "Standard" },
+      "Life of the Party": { id: "BADGE_PARTY_CHALLENGES_COMPLETED", order: 54, category: "Standard" },
+      "Bug Catcher": { id: "BADGE_TYPE_BUG", order: 55, category: "Type", typeOrder: 12 },
+      "Delinquent": { id: "BADGE_TYPE_DARK", order: 56, category: "Type", typeOrder: 18 },
+      "Dragon Tamer": { id: "BADGE_TYPE_DRAGON", order: 57, category: "Type", typeOrder: 16 },
+      "Rocker": { id: "BADGE_TYPE_ELECTRIC", order: 58, category: "Type", typeOrder: 5 },
+      "Fairy-Tale Girl": { id: "BADGE_TYPE_FAIRY", order: 59, category: "Type", typeOrder: 17 },
+      "Black Belt": { id: "BADGE_TYPE_FIGHTING", order: 60, category: "Type", typeOrder: 7 },
+      "Kindler": { id: "BADGE_TYPE_FIRE", order: 61, category: "Type", typeOrder: 2 },
+      "Bird Keeper": { id: "BADGE_TYPE_FLYING", order: 62, category: "Type", typeOrder: 9 },
+      "Hex Maniac": { id: "BADGE_TYPE_GHOST", order: 63, category: "Type", typeOrder: 13 },
+      "Gardener": { id: "BADGE_TYPE_GRASS", order: 64, category: "Type", typeOrder: 4 },
+      "Ruin Maniac": { id: "BADGE_TYPE_GROUND", order: 65, category: "Type", typeOrder: 8 },
+      "Skier": { id: "BADGE_TYPE_ICE", order: 66, category: "Type", typeOrder: 6 },
+      "Schoolkid": { id: "BADGE_TYPE_NORMAL", order: 67, category: "Type", typeOrder: 1 },
+      "Punk Girl": { id: "BADGE_TYPE_POISON", order: 68, category: "Type", typeOrder: 10 },
+      "Psychic": { id: "BADGE_TYPE_PSYCHIC", order: 69, category: "Type", typeOrder: 11 },
+      "Hiker": { id: "BADGE_TYPE_ROCK", order: 70, category: "Type", typeOrder: 14 },
+      "Rail Staff": { id: "BADGE_TYPE_STEEL", order: 71, category: "Type", typeOrder: 15 },
+      "Swimmer": { id: "BADGE_TYPE_WATER", order: 72, category: "Type", typeOrder: 3 }
+    };
+    const RANK_SORT_FACTORS = [1, 0.82, 0.64, 0.46, 0.28];
+    const TYPE_SORT_OFFSET = 10000;
+    const FALLBACK_SORT_ORDER = 1000;
+
     const MEDALS = [
       { name: "Jogger", category: "Activity", task: "Kilometers walked", targets: [10, 100, 1000, 10000] },
       { name: "Collector", category: "Activity", task: "Pokémon caught", targets: [30, 500, 2000, 50000] },
@@ -635,8 +699,23 @@
       { name: "Fairy-Tale Girl", category: "Type", task: "Fairy-type Pokémon caught", targets: [10, 50, 200, 2500] },
       { name: "Rail Staff", category: "Type", task: "Steel-type Pokémon caught", targets: [10, 50, 200, 2500] }
     ]
-      .sort((a, b) => MEDAL_DISPLAY_ORDER.indexOf(a.name) - MEDAL_DISPLAY_ORDER.indexOf(b.name))
-      .map((medal, index) => ({ ...medal, id: `${index}-${medal.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` }));
+      .map((medal) => {
+        const metadata = MEDAL_GAME_MASTER[medal.name] || {
+          id: `UNKNOWN_${medal.name.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`,
+          order: FALLBACK_SORT_ORDER,
+          category: medal.category === "Type" ? "Type" : "Standard"
+        };
+        const stableIndex = Number.isSafeInteger(metadata.order) ? metadata.order : FALLBACK_SORT_ORDER;
+        return {
+          ...medal,
+          gameMasterId: metadata.id,
+          gameMasterOrder: stableIndex,
+          gameMasterCategory: metadata.category,
+          typeOrder: Number.isSafeInteger(metadata.typeOrder) ? metadata.typeOrder : stableIndex,
+          id: `${stableIndex}-${medal.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+        };
+      })
+      .sort((a, b) => a.gameMasterOrder - b.gameMasterOrder);
 
     const STORAGE_KEY = "pokemon-go-medal-tracker-v1";
     const tiers = ["Bronze", "Silver", "Gold", "Platinum"];
@@ -722,7 +801,23 @@
     }
 
     function updateMedalOrder() {
-      medalOrder = [...MEDALS].sort((a, b) => completionRatio(b) - completionRatio(a) || localizedName(a).localeCompare(localizedName(b), language === "de" ? "de" : "en"));
+      medalOrder = [...MEDALS].sort((a, b) => {
+        const scoreFor = (medal) => {
+          const tierIndex = getTier(entryFor(medal.id).progress, medal.targets);
+          const factorIndex = Math.max(0, Math.min(tierIndex + 1, RANK_SORT_FACTORS.length - 1));
+          const factor = RANK_SORT_FACTORS[factorIndex];
+          if (medal.gameMasterCategory === "Type") {
+            return TYPE_SORT_OFFSET + medal.typeOrder * factor;
+          }
+          const baseOrder = Number.isSafeInteger(medal.gameMasterOrder)
+            ? medal.gameMasterOrder
+            : FALLBACK_SORT_ORDER;
+          return baseOrder * factor;
+        };
+        const scoreDifference = scoreFor(a) - scoreFor(b);
+        return scoreDifference || a.gameMasterOrder - b.gameMasterOrder
+          || localizedName(a).localeCompare(localizedName(b), language === "de" ? "de" : "en");
+      });
     }
 
     function renderCard(medal) {
@@ -804,6 +899,7 @@
       }
       state[id] = { ...entryFor(id), progress: parsed };
       persist();
+      updateMedalOrder();
       render();
     }
 
@@ -976,6 +1072,7 @@
         for (const id of Object.keys(state)) delete state[id];
         Object.assign(state, nextState);
         persist();
+        updateMedalOrder();
         render();
         showToast("Medal save imported.");
       } catch (error) {
@@ -990,6 +1087,7 @@
       if (!window.confirm("Reset all medal progress and favorites? This cannot be undone unless you exported a backup.")) return;
       for (const id of Object.keys(state)) delete state[id];
       persist();
+      updateMedalOrder();
       render();
       showToast("All medal progress reset.");
     });
