@@ -6,7 +6,7 @@ A static, browser-based tracker for Pokémon GO medals. Track medal progress and
 
 - Catalog of 72 standard, Pokédex, battle, and type medals with Bronze, Silver, Gold, and Platinum targets.
 - Edit progress with the counter, direct number entry, or an optionally unlocked slider.
-- See current medal ranks, progress, collection totals, and favorites.
+- See current medal ranks, progress, collection totals, and favorites; medal names use the color of their current rank.
 - Search medals and filter by category or favorites.
 - Switch the interface, medal names, and descriptions between English and German.
 - Automatically save progress and favorites in this browser.
@@ -19,6 +19,7 @@ A static, browser-based tracker for Pokémon GO medals. Track medal progress and
 - `index.html` — page structure, metadata, and links to the assets.
 - `styles.css` — responsive layout and visual styling.
 - `app.js` — medal targets, Game Master badge identifiers, translations, sorting, storage, and interactions.
+- `img/` — medal artwork; each medal uses its stable ID and rank suffix (for example, `1-jogger_bronze.png`), with `_shadow` used before Bronze is reached. Alternate Fisher and Rail Staff artwork is retained as `_alternate_<rank>` files and is not used by the tracker.
 - `manifest.webmanifest` — install metadata and Android/Chromium app icons.
 - `apple-touch-icon.png`, `icon-192.png`, and `icon-512.png` — icons referenced by the page or manifest.
 - `favicon.png` — 1254×1254 source image retained in the repository; the page does not load it directly.

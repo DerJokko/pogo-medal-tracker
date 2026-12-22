@@ -193,30 +193,18 @@
     }
     .card-head { display: flex; align-items: center; gap: 13px; min-height: 54px; padding-right: 68px; }
     .medal-icon {
-      --tier-color: #657369;
-      position: relative;
       flex: 0 0 auto;
-      width: 48px;
-      height: 48px;
-      display: grid;
-      place-items: center;
-      border: 2px solid color-mix(in srgb, var(--tier-color), white 22%);
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 34% 26%, rgb(255 255 255 / 28%), transparent 36%),
-        radial-gradient(circle, color-mix(in srgb, var(--tier-color), #101812 30%) 0 54%, color-mix(in srgb, var(--tier-color), #101812 58%) 56% 100%);
-      color: #182017;
-      box-shadow: inset 0 0 0 3px rgb(16 24 18 / 55%), 0 3px 8px rgb(0 0 0 / 30%);
-      font-size: 19px;
-      text-shadow: 0 1px rgb(255 255 255 / 35%);
+      width: 52px;
+      height: 52px;
+      display: block;
+      object-fit: contain;
     }
-    .medal-icon[data-tier="Bronze"] { --tier-color: var(--bronze); }
-    .medal-icon[data-tier="Silver"] { --tier-color: var(--silver); }
-    .medal-icon[data-tier="Gold"] { --tier-color: var(--gold); }
-    .medal-icon[data-tier="Platinum"] { --tier-color: var(--platinum); }
-    .medal-icon[data-tier="None"] { --tier-color: #68756c; filter: saturate(.35); }
     .card-title { min-width: 0; }
     .card-title h2 { overflow: hidden; margin: 0; font-size: 16px; line-height: 1.28; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+    .card-title h2[data-tier="Bronze"] { color: var(--bronze); }
+    .card-title h2[data-tier="Silver"] { color: var(--silver); }
+    .card-title h2[data-tier="Gold"] { color: var(--gold); }
+    .card-title h2[data-tier="Platinum"] { color: var(--platinum); }
     .card-title p { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.35; }
     .favorite {
       position: absolute;

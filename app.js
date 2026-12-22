@@ -275,7 +275,6 @@
 
     const STORAGE_KEY = "pokemon-go-medal-tracker-v1";
     const tiers = ["Bronze", "Silver", "Gold", "Platinum"];
-    const tierSymbols = ["◆", "✦", "★", "✧"];
     const grid = document.getElementById("medal-grid");
     const searchInput = document.getElementById("search-input");
     const categoryFilter = document.getElementById("category-filter");
@@ -430,6 +429,11 @@
       return Math.min(progress, medal.targets[3]) / medal.targets[3];
     }
 
+    function medalImagePath(medal, tierIndex) {
+      const imageTier = tierIndex < 0 ? "shadow" : tiers[tierIndex].toLowerCase();
+      return `img/${medal.id}_${imageTier}.png`;
+    }
+
     function updateMedalOrder() {
       medalOrder = [...MEDALS].sort((a, b) => {
         const aIsType = a.gameMasterCategory === "Type";
@@ -460,13 +464,15 @@
       const sliderUnlocked = allSlidersUnlocked || unlockedMedalId === medal.id;
       const safeName = escapeHtml(localizedName(medal));
       const safeTask = escapeHtml(localizedTask(medal));
+      const safeImage = escapeHtml(medalImagePath(medal, tierIndex));
+      const imageAlt = escapeHtml(`${tier === "None" ? text("noTier") : tierName(tier)} ${localizedName(medal)}`);
 
       return `<article class="medal-card${entry.favorite ? " is-favorite" : ""}" data-id="${medal.id}">
         <button class="favorite${entry.favorite ? " active" : ""}" type="button" aria-label="${entry.favorite ? text("removeFavorite") : text("addFavorite")} ${safeName}" aria-pressed="${entry.favorite}" title="${entry.favorite ? text("removeFavorite") : text("addFavorite")}">${entry.favorite ? "★" : "☆"}</button>
         <button class="slider-lock" type="button" aria-label="${sliderUnlocked ? "Lock" : "Unlock"} ${safeName} progress slider" aria-pressed="${sliderUnlocked}" title="${sliderUnlocked ? "Lock" : "Unlock"} progress slider">${sliderUnlocked ? "🔓" : "🔒"}</button>
         <div class="card-head">
-          <span class="medal-icon" data-tier="${tier}" aria-label="${tier} medal">${tierIndex < 0 ? "·" : tierSymbols[tierIndex]}</span>
-          <div class="card-title"><h2 title="${safeName}">${safeName}</h2><p>${safeTask}</p></div>
+          <img class="medal-icon" src="${safeImage}" data-tier="${tier}" alt="${imageAlt}" width="52" height="52" loading="lazy" decoding="async">
+          <div class="card-title"><h2 title="${safeName}" data-tier="${tier}">${safeName}</h2><p>${safeTask}</p></div>
         </div>
         <div class="tier-row"><span class="tier-pill" data-tier="${tier}">${tier === "None" ? text("noTier") : tierName(tier)}</span><span class="next-target">${nextText}</span></div>
         <label class="sr-only" for="progress-${medal.id}">${safeName} progress slider</label>
