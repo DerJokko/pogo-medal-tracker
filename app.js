@@ -266,7 +266,6 @@
     const STORAGE_KEY = "pokemon-go-medal-tracker-v1";
     const tiers = ["Bronze", "Silver", "Gold", "Platinum"];
     const tierSymbols = ["◆", "✦", "★", "✧"];
-    const state = readSavedState();
     const grid = document.getElementById("medal-grid");
     const searchInput = document.getElementById("search-input");
     const categoryFilter = document.getElementById("category-filter");
@@ -278,6 +277,7 @@
     const settingsPopover = document.getElementById("settings-popover");
     const LANGUAGE_STORAGE_KEY = "pokemon-go-medal-tracker-language";
     let language = localStorage.getItem(LANGUAGE_STORAGE_KEY) === "de" ? "de" : "en";
+    const state = readSavedState();
     let toastTimer;
     let unlockedMedalId = null;
     let allSlidersUnlocked = false;
@@ -303,13 +303,82 @@
       };
     }
 
+    const medalsBySaveKey = new Map();
+    const medalIdBySlug = new Map();
+    for (const medal of MEDALS) {
+      medalsBySaveKey.set(medal.id, medal);
+      medalsBySaveKey.set(medal.name, medal);
+      medalIdBySlug.set(medal.id.replace(/^\d+-/, ""), medal);
+    }
+
+    function medalForSaveKey(key) {
+      const exact = medalsBySaveKey.get(key);
+      if (exact) return exact;
+      const slug = key.replace(/^\d+-/, "");
+      return medalIdBySlug.get(slug) || null;
+    }
+
+    function legacyStateKeys(source) {
+      return Object.keys(source).filter((key) => {
+        const medal = medalForSaveKey(key);
+        return medal && key !== medal.id;
+      });
+    }
+
     function persist() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, medals: state }));
+        return true;
       } catch (error) {
         console.error("Could not save medal progress to this browser.", error);
         showToast("Could not save. Check this browser's storage settings.");
+        return false;
       }
+    }
+
+    function migrateLegacyLocalSave() {
+      const oldKeys = legacyStateKeys(state);
+      if (!oldKeys.length) return;
+      const message = language === "de"
+        ? "Ein gespeicherter Spielstand aus dem alten Tracker-Format wurde gefunden. Jetzt auf das neue Format aktualisieren? Die alten Einträge werden nach erfolgreicher Speicherung entfernt."
+        : "A saved game from the old tracker format was found. Update it to the new format now? Old entries will be removed after the new save succeeds.";
+      if (!window.confirm(message)) return;
+
+      for (const key of oldKeys) {
+        const medal = medalForSaveKey(key);
+        if (!Object.prototype.hasOwnProperty.call(state, medal.id)) {
+          state[medal.id] = state[key];
+        }
+        delete state[key];
+      }
+      if (persist()) {
+        updateMedalOrder();
+        render();
+        showToast(language === "de" ? "Alter Spielstand wurde aktualisiert." : "Legacy save updated.");
+      }
+    }
+
+    function normalizeSaveRecords(records) {
+      const normalized = {};
+      let legacy = false;
+      for (const medal of MEDALS) {
+        const item = records[medal.id];
+        if (item === undefined) continue;
+        if (!item || typeof item !== "object" || !Number.isSafeInteger(item.progress) || item.progress < 0 || typeof item.favorite !== "boolean") {
+          throw new Error(`Invalid medal data for ${medal.name}.`);
+        }
+        normalized[medal.id] = { progress: item.progress, favorite: item.favorite };
+      }
+      for (const [key, item] of Object.entries(records)) {
+        const medal = medalForSaveKey(key);
+        if (!medal || key === medal.id || normalized[medal.id]) continue;
+        if (!item || typeof item !== "object" || !Number.isSafeInteger(item.progress) || item.progress < 0 || typeof item.favorite !== "boolean") {
+          throw new Error(`Invalid legacy medal data for ${medal.name}.`);
+        }
+        normalized[medal.id] = { progress: item.progress, favorite: item.favorite };
+        legacy = true;
+      }
+      return { medals: normalized, legacy };
     }
 
     function getTier(progress, targets) {
@@ -644,19 +713,20 @@
         if (!imported || typeof imported !== "object" || !imported.medals || typeof imported.medals !== "object" || Array.isArray(imported.medals)) {
           throw new Error("This file is not a valid medal save.");
         }
-        const nextState = {};
-        for (const medal of MEDALS) {
-          const item = imported.medals[medal.id];
-          if (!item || typeof item !== "object") continue;
-          if (!Number.isSafeInteger(item.progress) || item.progress < 0 || typeof item.favorite !== "boolean") {
-            throw new Error(`Invalid medal data for ${medal.name}.`);
-          }
-          nextState[medal.id] = { progress: item.progress, favorite: item.favorite };
-        }
+        const { medals: nextState, legacy } = normalizeSaveRecords(imported.medals);
         if (Object.keys(imported.medals).length && !Object.keys(nextState).length) {
           throw new Error("No recognized medals were found in this save.");
         }
-        if (!window.confirm("Import this save and replace the medal data currently stored in this browser?")) return;
+        if (legacy) {
+          const legacyMessage = language === "de"
+            ? "Diese Datei enthält einen Legacy-Spielstand aus dem alten Tracker-Format. Die Medaillen werden in das neue Format übertragen. Möchtest du fortfahren?"
+            : "This file contains a legacy save from the old tracker format. Its medal progress will be converted to the new format. Continue?";
+          if (!window.confirm(legacyMessage)) return;
+        }
+        const replaceMessage = language === "de"
+          ? "Diesen Spielstand importieren und die aktuell im Browser gespeicherten Medaillendaten ersetzen?"
+          : "Import this save and replace the medal data currently stored in this browser?";
+        if (!window.confirm(replaceMessage)) return;
         for (const id of Object.keys(state)) delete state[id];
         Object.assign(state, nextState);
         persist();
@@ -680,5 +750,8 @@
       showToast("All medal progress reset.");
     });
 
+    languageSelect.value = language;
+    applyLanguageUI();
+    migrateLegacyLocalSave();
     updateMedalOrder();
     render();

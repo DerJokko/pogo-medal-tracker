@@ -12,6 +12,7 @@ A lightweight, mobile-friendly medal tracker for Pokémon GO. It runs entirely i
 - On narrow screens, keep language, export, import, and reset in the gear settings menu while the unlock-all control stays in the top bar.
 - Automatically save progress and favorites in browser `localStorage`.
 - Export a JSON backup, import a save on another browser, or reset all data.
+- Detect and migrate legacy local saves after confirmation; legacy-format backup files can also be imported.
 - Use the responsive layout on desktop and mobile.
 
 ## Project files
