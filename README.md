@@ -19,6 +19,7 @@ A lightweight, mobile-friendly medal tracker for Pokémon GO. It runs entirely i
 - `index.html` contains the page structure and markup.
 - `styles.css` contains the responsive layout and visual styles.
 - `app.js` contains medal data, localization, sorting, state, and interactions.
+- `favicon.png` is retained as the 1254×1254 source image, but is currently unused by the page.
 
 ## Run locally
 
