@@ -33,6 +33,21 @@ Open `index.html` in a modern browser. For consistent storage behavior across br
 
 GitHub Pages will provide a public URL for the site. Since the app uses browser-local storage, each browser/device has its own save; export and import a JSON backup to move progress between them.
 
+## Add to the home screen
+
+The page now includes a web app manifest, `apple-touch-icon` links, and PWA icon sizes. iOS, Android, and desktop browsers can therefore use the medal icon when the page is installed or saved.
+
+**iPhone or iPad (Safari):**
+
+1. Open the published HTTPS URL.
+2. Tap **Share**.
+3. Tap **Add to Home Screen**.
+4. Confirm the name and tap **Add**.
+
+Safari will normally use `apple-touch-icon.png` for the home-screen icon. Android and desktop Chromium browsers use the sizes in `manifest.webmanifest`; they may offer an **Install** button or menu option instead of a separate home-screen step.
+
+Adding the icon is not fully automatic: the user must add or install the page. If an older home-screen icon remains cached, remove the old shortcut and add it again after the icon files have been deployed. A full-screen PWA experience is provided by the manifest, but iOS does not expose every PWA install option as Android does.
+
 ## Data and privacy
 
 The medal list and tier targets are included in `index.html`; the site makes no network requests. Progress and favorites stay in the current browser's local storage unless you explicitly export a save. Imported save files replace the data in the current browser after confirmation.
