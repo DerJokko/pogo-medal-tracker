@@ -62,6 +62,10 @@
 
     .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 550; letter-spacing: .04em; }
     .menu { display: flex; align-items: center; gap: 8px; }
+    .language-select {
+      min-width: 82px;
+      height: 39px;
+    }
     .button {
       min-height: 39px;
       display: inline-flex;
@@ -397,6 +401,11 @@
         <div>MEDAL TRACKER<small>POKÉMON GO COLLECTION</small></div>
       </div>
       <nav class="menu" aria-label="Save options">
+        <label class="sr-only" for="language-select">Game language</label>
+        <select class="language-select" id="language-select" title="Game language">
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+        </select>
         <button class="button" id="export-button" type="button" title="Export your medal save">⇧ <span class="word">Export</span></button>
         <button class="button" id="import-button" type="button" title="Import a medal save">⇩ <span class="word">Import</span></button>
         <button class="button" id="unlock-all-button" type="button" aria-pressed="false" title="Unlock all medal progress sliders">🔒 <span class="word">Unlock all</span></button>
@@ -408,9 +417,9 @@
     <main>
       <section class="hero" aria-labelledby="page-title">
         <div>
-          <p class="eyebrow">Your journey, at a glance</p>
+          <p class="eyebrow" id="hero-eyebrow">Your journey, at a glance</p>
           <h1 id="page-title">Medal collection</h1>
-          <p class="subtitle">Keep track of your Pokémon GO medal progress. Your collection is saved only in this browser.</p>
+          <p class="subtitle" id="hero-subtitle">Keep track of your Pokémon GO medal progress. Your collection is saved only in this browser.</p>
         </div>
         <div class="stats" aria-label="Collection summary">
           <div class="stat"><strong id="total-count">0 / 0</strong><span>Medals started</span></div>
@@ -427,11 +436,11 @@
         </label>
         <label class="sr-only" for="category-filter">Medal category</label>
         <select id="category-filter">
-          <option value="all">All categories</option>
-          <option value="Activity">Activity</option>
-          <option value="Battle">Battle</option>
-          <option value="Pokédex">Pokédex</option>
-          <option value="Type">Type</option>
+          <option value="all" id="category-all">All categories</option>
+          <option value="Activity" id="category-activity">Activity</option>
+          <option value="Battle" id="category-battle">Battle</option>
+          <option value="Pokédex" id="category-pokedex">Pokédex</option>
+          <option value="Type" id="category-type">Type</option>
         </select>
         <label class="toggle"><input id="favorites-filter" type="checkbox"> <span>★ Favorites</span></label>
       </section>
@@ -457,6 +466,97 @@
       "Fairy-Tale Girl", "Black Belt", "Kindler", "Bird Keeper", "Hex Maniac", "Gardener",
       "Ruin Maniac", "Skier", "Schoolkid", "Punk Girl", "Psychic", "Hiker", "Rail Staff", "Swimmer"
     ];
+
+    const MEDAL_NAMES_DE = {
+      "Jogger": "Jogger", "Kanto": "Kanto", "Collector": "Sammler", "Scientist": "Forscher",
+      "Breeder": "Züchter", "Backpacker": "Rucksacktourist", "Sightseer": "Sehenswürdigkeiten",
+      "Fisher": "Angler", "Battle Girl": "Kämpferin", "Ace Trainer": "Ass-Trainer",
+      "Youngster": "Jüngling", "Pikachu Fan": "Pikachu-Fan", "Unown": "Icognito", "Johto": "Johto",
+      "Champion": "Champion", "Battle Legend": "Kampflegende", "Berry Master": "Beerenspezialist",
+      "Gym Leader": "Arenaleiter", "Hoenn": "Hoenn", "Pokémon Ranger": "Pokémon-Ranger",
+      "Idol": "Idol", "Gentleman": "Gentleman", "Pilot": "Pilot", "Sinnoh": "Sinnoh",
+      "Great League Veteran": "Superliga-Veteranin", "Ultra League Veteran": "Hyperliga-Veteranin",
+      "Master League Veteran": "Meisterliga-Veteranin", "Cameraman": "Kameramann",
+      "Unova": "Einall", "Purifier": "Läuterer", "Hero": "Held", "Ultra Hero": "Ultraheld",
+      "Best Buddy": "Bester Kumpel", "Wayfarer": "Wegbereiter", "Kalos": "Kalos",
+      "Alola": "Alola", "Galar": "Galar", "Hisui": "Hisui", "Triathlete": "Triathlet",
+      "Rising Star": "Aufsteiger", "Rising Star Duo": "Aufsteiger-Duo", "Picnicker": "Picknicker",
+      "Successor": "Nachfolger", "Mega Evolution Guru": "Mega-Entwicklungs-Guru",
+      "Friend Finder": "Freund-Finder", "Raid Expert": "Raid-Experte",
+      "Tiny Pokémon Collector": "Winzling-Pokémon-Sammler", "Jumbo Pokémon Collector": "Riesen-Pokémon-Sammler",
+      "Vivillon Collector": "Vivillon-Sammler", "Expert Navigator": "Expertnavigator",
+      "Paldea": "Paldea", "Showcase Star": "Schauplatz-Star", "Community Member": "Community-Mitglied",
+      "Life of the Party": "Lebensfreude", "Bug Catcher": "Käferfänger", "Delinquent": "Rebell",
+      "Dragon Tamer": "Drachendresseur", "Rocker": "Rocker", "Fairy-Tale Girl": "Feengirl",
+      "Black Belt": "Schwarzgurt", "Kindler": "Entflammer", "Bird Keeper": "Vogelfänger",
+      "Hex Maniac": "Verrückte", "Gardener": "Gärtner", "Ruin Maniac": "Ruinen-Fanatiker",
+      "Skier": "Skifahrer", "Schoolkid": "Schulkind", "Punk Girl": "Punk-Girl",
+      "Psychic": "Psychiater", "Hiker": "Wanderer", "Rail Staff": "Bahnmitarbeiter",
+      "Swimmer": "Schwimmer"
+    };
+
+    const MEDAL_TASKS_DE = {
+      "Jogger": "Kilometer zurückgelegt", "Collector": "Pokémon gefangen", "Scientist": "Pokémon entwickelt",
+      "Breeder": "Eier ausgebrütet", "Backpacker": "PokéStops besucht", "Sightseer": "Einmalige PokéStops besucht",
+      "Fisher": "Große Karpador gefangen", "Youngster": "Winzige Rattfratz gefangen",
+      "Pikachu Fan": "Pikachu gefangen", "Tiny Pokémon Collector": "XXS-Pokémon gefangen",
+      "Jumbo Pokémon Collector": "XXL-Pokémon gefangen", "Vivillon Collector": "Vivillon-Muster gefangen",
+      "Pokémon Ranger": "Feldforschungsaufgaben abgeschlossen", "Berry Master": "Beeren an Arenen eingesetzt",
+      "Gym Leader": "Arenen verteidigt", "Gentleman": "Pokémon getauscht",
+      "Pilot": "Tauschkilometer gesammelt", "Idol": "Beste Freunde", "Best Buddy": "Beste Kumpel",
+      "Friend Finder": "Trainer geworben", "Life of the Party": "Party-Herausforderungen abgeschlossen",
+      "Cameraman": "Überraschungen in der GO-Schnappschuss-Funktion", "Purifier": "Crypto-Pokémon geläutert",
+      "Successor": "Mega-Entwicklungen", "Mega Evolution Guru": "Einmalige Mega-Entwicklungen",
+      "Unown": "Icognito-Formen gefangen", "Picnicker": "Pokémon durch Lockmodule gefangen",
+      "Expert Navigator": "Routen abgeschlossen", "Triathlete": "7-Tage-Serien abgeschlossen",
+      "Showcase Star": "PokéStop-Schauplätze gewonnen", "Wayfarer": "Wayfarer-Zustimmungen",
+      "Community Member": "Campfire-Community-Check-ins", "Battle Girl": "Arenakämpfe gewonnen",
+      "Ace Trainer": "Team-Leiter-Kämpfe gewonnen", "Champion": "Raids gewonnen",
+      "Rising Star": "Einmalige Raid-Bosse besiegt", "Rising Star Duo": "Raids mit Freunden gewonnen",
+      "Raid Expert": "Raid-Erfolge erzielt", "Battle Legend": "Legendäre Raids gewonnen",
+      "Hero": "Team-Go-Rocket-Rüpel besiegt", "Ultra Hero": "Giovanni besiegt",
+      "Great League Veteran": "Superliga-Kämpfe gewonnen", "Ultra League Veteran": "Hyperliga-Kämpfe gewonnen",
+      "Master League Veteran": "Meisterliga-Kämpfe gewonnen", "Kanto": "Kanto-Pokémon registriert",
+      "Johto": "Johto-Pokémon registriert", "Hoenn": "Hoenn-Pokémon registriert",
+      "Sinnoh": "Sinnoh-Pokémon registriert", "Unova": "Einall-Pokémon registriert",
+      "Kalos": "Kalos-Pokémon registriert", "Alola": "Alola-Pokémon registriert",
+      "Galar": "Galar-Pokémon registriert", "Hisui": "Hisui-Pokémon registriert",
+      "Paldea": "Paldea-Pokémon registriert", "Schoolkid": "Pokemon vom Typ Normal gefangen",
+      "Kindler": "Pokemon vom Typ Feuer gefangen", "Swimmer": "Pokemon vom Typ Wasser gefangen",
+      "Gardener": "Pokemon vom Typ Pflanze gefangen", "Rocker": "Pokemon vom Typ Elektro gefangen",
+      "Skier": "Pokemon vom Typ Eis gefangen", "Black Belt": "Pokemon vom Typ Kampf gefangen",
+      "Punk Girl": "Pokemon vom Typ Gift gefangen", "Ruin Maniac": "Pokemon vom Typ Boden gefangen",
+      "Bird Keeper": "Pokemon vom Typ Flug gefangen", "Psychic": "Pokemon vom Typ Psycho gefangen",
+      "Bug Catcher": "Pokemon vom Typ Käfer gefangen", "Hiker": "Pokemon vom Typ Gestein gefangen",
+      "Hex Maniac": "Pokemon vom Typ Geist gefangen", "Dragon Tamer": "Pokemon vom Typ Drache gefangen",
+      "Delinquent": "Pokemon vom Typ Unlicht gefangen", "Fairy-Tale Girl": "Pokemon vom Typ Fee gefangen",
+      "Rail Staff": "Pokemon vom Typ Stahl gefangen"
+    };
+
+    const UI_TEXT = {
+      en: {
+        title: "Medal collection", eyebrow: "Your journey, at a glance",
+        subtitle: "Keep track of your Pokémon GO medal progress. Your collection is saved only in this browser.",
+        search: "Search medals...", allCategories: "All categories", favorites: "Favorites",
+        medalsStarted: "Medals started", platinum: "Platinum medals", noMedals: "No medals found",
+        tryFilter: "Try a different search or filter.", of: "of", autosaved: "Autosaved on this device",
+        current: "Current progress", noTier: "No tier", allTiers: "All tiers complete", next: "Next:",
+        reach: "Reach", reset: "Reset", maxTier: "Max tier", addFavorite: "Add", removeFavorite: "Remove",
+        bronze: "Bronze", silver: "Silver", gold: "Gold", platinumTier: "Platinum",
+        activity: "Activity", battle: "Battle", pokedex: "Pokédex", type: "Type"
+      },
+      de: {
+        title: "Medaillensammlung", eyebrow: "Deine Reise auf einen Blick",
+        subtitle: "Verfolge deinen Fortschritt bei Pokémon GO-Medaillen. Deine Sammlung wird nur in diesem Browser gespeichert.",
+        search: "Medaillen suchen...", allCategories: "Alle Kategorien", favorites: "Favoriten",
+        medalsStarted: "Begonnene Medaillen", platinum: "Platinmedaillen", noMedals: "Keine Medaillen gefunden",
+        tryFilter: "Versuche eine andere Suche oder einen anderen Filter.", of: "von", autosaved: "Auf diesem Gerät gespeichert",
+        current: "Aktueller Fortschritt", noTier: "Keine Stufe", allTiers: "Alle Stufen erreicht", next: "Nächste:",
+        reach: "Erreiche", reset: "Zurücksetzen", maxTier: "Max. Stufe", addFavorite: "Zu Favoriten hinzufügen:",
+        removeFavorite: "Aus Favoriten entfernen:", bronze: "Bronze", silver: "Silber", gold: "Gold",
+        platinumTier: "Platin", activity: "Aktivität", battle: "Kampf", pokedex: "Pokédex", type: "Typ"
+      }
+    };
 
     const MEDALS = [
       { name: "Jogger", category: "Activity", task: "Kilometers walked", targets: [10, 100, 1000, 10000] },
@@ -547,6 +647,9 @@
     const categoryFilter = document.getElementById("category-filter");
     const favoritesFilter = document.getElementById("favorites-filter");
     const toast = document.getElementById("toast");
+    const languageSelect = document.getElementById("language-select");
+    const LANGUAGE_STORAGE_KEY = "pokemon-go-medal-tracker-language";
+    let language = localStorage.getItem(LANGUAGE_STORAGE_KEY) === "de" ? "de" : "en";
     let toastTimer;
     let unlockedMedalId = null;
     let allSlidersUnlocked = false;
@@ -590,7 +693,28 @@
     }
 
     function formatNumber(value) {
-      return new Intl.NumberFormat().format(value);
+      return new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(value);
+    }
+
+    function text(key) {
+      return UI_TEXT[language][key];
+    }
+
+    function localizedName(medal) {
+      return language === "de" ? (MEDAL_NAMES_DE[medal.name] || medal.name) : medal.name;
+    }
+
+    function localizedTask(medal) {
+      if (language !== "de") return medal.task;
+      return MEDAL_TASKS_DE[medal.name] || medal.task;
+    }
+
+    function tierName(tier) {
+      if (tier === "Bronze") return text("bronze");
+      if (tier === "Silver") return text("silver");
+      if (tier === "Gold") return text("gold");
+      if (tier === "Platinum") return text("platinumTier");
+      return tier;
     }
 
     function completionRatio(medal, progress = entryFor(medal.id).progress) {
@@ -598,7 +722,7 @@
     }
 
     function updateMedalOrder() {
-      medalOrder = [...MEDALS].sort((a, b) => completionRatio(b) - completionRatio(a) || a.name.localeCompare(b.name));
+      medalOrder = [...MEDALS].sort((a, b) => completionRatio(b) - completionRatio(a) || localizedName(a).localeCompare(localizedName(b), language === "de" ? "de" : "en"));
     }
 
     function renderCard(medal) {
@@ -607,25 +731,25 @@
       const nextIndex = tierIndex + 1;
       const tier = tierIndex < 0 ? "None" : tiers[tierIndex];
       const nextText = nextIndex >= tiers.length
-        ? "All tiers complete"
-        : `Next: <strong>${tiers[nextIndex]}</strong> at ${formatNumber(medal.targets[nextIndex])}`;
+        ? text("allTiers")
+        : `${text("next")} <strong>${tierName(tiers[nextIndex])}</strong> ${formatNumber(medal.targets[nextIndex])}`;
       const sliderMax = Math.max(entry.progress, medal.targets[3]);
       const sliderPercent = completionRatio(medal, entry.progress) * 100;
       const sliderUnlocked = allSlidersUnlocked || unlockedMedalId === medal.id;
-      const safeName = escapeHtml(medal.name);
-      const safeTask = escapeHtml(medal.task);
+      const safeName = escapeHtml(localizedName(medal));
+      const safeTask = escapeHtml(localizedTask(medal));
 
       return `<article class="medal-card${entry.favorite ? " is-favorite" : ""}" data-id="${medal.id}">
-        <button class="favorite${entry.favorite ? " active" : ""}" type="button" aria-label="${entry.favorite ? "Remove" : "Add"} ${safeName} ${entry.favorite ? "from" : "to"} favorites" aria-pressed="${entry.favorite}" title="${entry.favorite ? "Remove from" : "Add to"} favorites">${entry.favorite ? "★" : "☆"}</button>
+        <button class="favorite${entry.favorite ? " active" : ""}" type="button" aria-label="${entry.favorite ? text("removeFavorite") : text("addFavorite")} ${safeName}" aria-pressed="${entry.favorite}" title="${entry.favorite ? text("removeFavorite") : text("addFavorite")}">${entry.favorite ? "★" : "☆"}</button>
         <button class="slider-lock" type="button" aria-label="${sliderUnlocked ? "Lock" : "Unlock"} ${safeName} progress slider" aria-pressed="${sliderUnlocked}" title="${sliderUnlocked ? "Lock" : "Unlock"} progress slider">${sliderUnlocked ? "🔓" : "🔒"}</button>
         <div class="card-head">
           <span class="medal-icon" data-tier="${tier}" aria-label="${tier} medal">${tierIndex < 0 ? "·" : tierSymbols[tierIndex]}</span>
           <div class="card-title"><h2 title="${safeName}">${safeName}</h2><p>${safeTask}</p></div>
         </div>
-        <div class="tier-row"><span class="tier-pill" data-tier="${tier}">${tier === "None" ? "No tier" : tier}</span><span class="next-target">${nextText}</span></div>
+        <div class="tier-row"><span class="tier-pill" data-tier="${tier}">${tier === "None" ? text("noTier") : tierName(tier)}</span><span class="next-target">${nextText}</span></div>
         <label class="sr-only" for="progress-${medal.id}">${safeName} progress slider</label>
         <input class="progress-slider" id="progress-${medal.id}" type="range" min="0" max="${sliderMax}" step="1" value="${entry.progress}" style="--progress:${sliderPercent}%" data-tier="${tier}" aria-label="${safeName} progress" aria-valuemin="0" aria-valuemax="${sliderMax}" aria-valuenow="${entry.progress}" ${sliderUnlocked ? "" : "disabled"}>
-        <div class="counter"><span class="counter-label">Current progress</span>
+        <div class="counter"><span class="counter-label">${text("current")}</span>
           <div class="counter-controls">
             <button class="step decrement" type="button" aria-label="Decrease ${safeName} progress" ${entry.progress === 0 ? "disabled" : ""}>−</button>
             <label class="sr-only" for="count-${medal.id}">${safeName} current progress</label>
@@ -634,8 +758,8 @@
           </div>
         </div>
         <div class="tier-action">
-          <button class="card-reset" type="button" aria-label="Reset ${safeName} progress" title="Reset ${safeName} progress" ${entry.progress === 0 ? "disabled" : ""}>↺ Reset</button>
-          <button class="tier-up" type="button" aria-label="${nextIndex >= tiers.length ? `${safeName} already has Platinum` : `Set ${safeName} progress to ${tiers[nextIndex]} (${formatNumber(medal.targets[nextIndex])})`}" ${nextIndex >= tiers.length ? "disabled" : ""}>${nextIndex >= tiers.length ? "Max tier" : `Reach ${tiers[nextIndex]}`}</button>
+          <button class="card-reset" type="button" aria-label="${text("reset")} ${safeName}" title="${text("reset")} ${safeName}" ${entry.progress === 0 ? "disabled" : ""}>↺ ${text("reset")}</button>
+          <button class="tier-up" type="button" aria-label="${nextIndex >= tiers.length ? `${safeName} ${text("maxTier")}` : `Set ${safeName} ${tierName(tiers[nextIndex])} (${formatNumber(medal.targets[nextIndex])})`}" ${nextIndex >= tiers.length ? "disabled" : ""}>${nextIndex >= tiers.length ? text("maxTier") : `${text("reach")} ${tierName(tiers[nextIndex])}`}</button>
         </div>
       </article>`;
     }
@@ -654,14 +778,14 @@
         const entry = entryFor(medal.id);
         return (category === "all" || medal.category === category)
           && (!onlyFavorites || entry.favorite)
-          && (!query || `${medal.name} ${medal.task} ${medal.category}`.toLocaleLowerCase().includes(query));
+          && (!query || `${localizedName(medal)} ${localizedTask(medal)} ${medal.category}`.toLocaleLowerCase().includes(query));
       });
 
       grid.innerHTML = visible.length
         ? visible.map(renderCard).join("")
-        : `<div class="empty-state"><strong>No medals found</strong>Try a different search or filter.</div>`;
+        : `<div class="empty-state"><strong>${text("noMedals")}</strong>${text("tryFilter")}</div>`;
       document.getElementById("results-count").innerHTML =
-        `<strong>${formatNumber(visible.length)}</strong> of ${formatNumber(MEDALS.length)} medals`;
+        `<strong>${formatNumber(visible.length)}</strong> ${text("of")} ${formatNumber(MEDALS.length)} ${language === "de" ? "Medaillen" : "medals"}`;
 
       const started = MEDALS.filter((medal) => entryFor(medal.id).progress > 0).length;
       const platinum = MEDALS.filter((medal) => getTier(entryFor(medal.id).progress, medal.targets) === 3).length;
@@ -754,11 +878,44 @@
       }
     });
     searchInput.addEventListener("input", () => {
+      languageSelect.value = language;
+      applyLanguageUI();
       updateMedalOrder();
       render();
     });
     categoryFilter.addEventListener("change", render);
     favoritesFilter.addEventListener("change", render);
+
+    function applyLanguageUI() {
+      languageSelect.value = language;
+      document.documentElement.lang = language;
+      document.title = language === "de" ? "Medaillentracker — Pokémon GO" : "Medal Tracker — Pokémon GO";
+      document.getElementById("hero-eyebrow").textContent = text("eyebrow");
+      document.getElementById("page-title").textContent = text("title");
+      document.getElementById("hero-subtitle").textContent = text("subtitle");
+      searchInput.placeholder = text("search");
+      document.getElementById("category-all").textContent = text("allCategories");
+      document.getElementById("category-activity").textContent = text("activity");
+      document.getElementById("category-battle").textContent = text("battle");
+      document.getElementById("category-pokedex").textContent = text("pokedex");
+      document.getElementById("category-type").textContent = text("type");
+      favoritesFilter.nextElementSibling.textContent = `★ ${text("favorites")}`;
+      const statLabels = document.querySelectorAll(".stat span");
+      statLabels[0].textContent = text("medalsStarted");
+      statLabels[1].textContent = text("platinum");
+      statLabels[2].textContent = language === "de" ? "Favoriten" : "Favorites";
+      document.querySelector(".footer").textContent = language === "de"
+        ? "Der Fortschritt wird lokal in deinem Browser gespeichert und ist nicht mit deinem Pokémon-GO-Konto verbunden. Exportiere eine Sicherungsdatei, um ein Backup zu behalten oder auf ein anderes Gerät zu wechseln."
+        : "Progress is stored locally in your browser and is not connected to your Pokémon GO account. Export a save file to keep a backup or move it to another device.";
+    }
+
+    languageSelect.addEventListener("change", () => {
+      language = languageSelect.value === "de" ? "de" : "en";
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+      applyLanguageUI();
+      updateMedalOrder();
+      render();
+    });
 
     function updateUnlockButton() {
       const button = document.getElementById("unlock-all-button");

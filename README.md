@@ -8,6 +8,7 @@ A lightweight, mobile-friendly medal tracker for Pokémon GO. It runs entirely i
 - Record medal progress with the counter buttons or by entering a count.
 - See the current tier and progress toward the next tier.
 - Mark favorite medals and filter by favorites, category, or search.
+- Switch medal names, descriptions, tier labels, and interface text between English and German.
 - Automatically save progress and favorites in browser `localStorage`.
 - Export a JSON backup, import a save on another browser, or reset all data.
 - Use the responsive layout on desktop and mobile.
@@ -29,6 +30,6 @@ GitHub Pages will provide a public URL for the site. Since the app uses browser-
 
 The medal list and tier targets are included in `index.html`; the site makes no network requests. Progress and favorites stay in the current browser's local storage unless you explicitly export a save. Imported save files replace the data in the current browser after confirmation.
 
-Medal information can change as Pokémon GO is updated. The catalog order and targets were cross-checked against the community-maintained [Pokémon GO medal reference](https://github.com/lanechase34/pogotracker/blob/main/app/database/seeds/resources/medals.json) and [Bulbapedia's medal overview](https://bulbapedia.bulbagarden.net/wiki/Medal_(GO)).
+Medal information can change as Pokémon GO is updated. The catalog order and targets were cross-checked against the community-maintained [Pokémon GO medal reference](https://github.com/lanechase34/pogotracker/blob/main/app/database/seeds/resources/medals.json), [Bulbapedia's medal overview](https://bulbapedia.bulbagarden.net/wiki/Medal_(GO)), and [Serebii's medal list](https://www.serebii.net/pokemongo/medals.shtml). Current in-game values take precedence over outdated Eurogamer or Serebii values when sources conflict.
 
 This is an unofficial fan-made tool and is not affiliated with or endorsed by Niantic, Nintendo, or The Pokémon Company.
