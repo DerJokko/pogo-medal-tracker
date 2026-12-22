@@ -164,8 +164,6 @@
       "Rail Staff": { id: "BADGE_TYPE_STEEL", order: 71, category: "Type", typeOrder: 15 },
       "Swimmer": { id: "BADGE_TYPE_WATER", order: 72, category: "Type", typeOrder: 3 }
     };
-    const RANK_SORT_FACTORS = [1, 0.82, 0.64, 0.46, 0.28];
-    const TYPE_SORT_OFFSET = 10000;
     const FALLBACK_SORT_ORDER = 1000;
 
     const MEDALS = [
@@ -420,20 +418,17 @@
 
     function updateMedalOrder() {
       medalOrder = [...MEDALS].sort((a, b) => {
-        const scoreFor = (medal) => {
-          const tierIndex = getTier(entryFor(medal.id).progress, medal.targets);
-          const factorIndex = Math.max(0, Math.min(tierIndex + 1, RANK_SORT_FACTORS.length - 1));
-          const factor = RANK_SORT_FACTORS[factorIndex];
-          if (medal.gameMasterCategory === "Type") {
-            return TYPE_SORT_OFFSET + medal.typeOrder * factor;
-          }
-          const baseOrder = Number.isSafeInteger(medal.gameMasterOrder)
-            ? medal.gameMasterOrder
-            : FALLBACK_SORT_ORDER;
-          return baseOrder * factor;
-        };
-        const scoreDifference = scoreFor(a) - scoreFor(b);
-        return scoreDifference || a.gameMasterOrder - b.gameMasterOrder
+        const tierDifference = getTier(entryFor(b.id).progress, b.targets)
+          - getTier(entryFor(a.id).progress, a.targets);
+        if (tierDifference) return tierDifference;
+
+        const aIsType = a.gameMasterCategory === "Type";
+        const bIsType = b.gameMasterCategory === "Type";
+        if (aIsType !== bIsType) return aIsType ? 1 : -1;
+
+        const aOrder = aIsType ? a.typeOrder : a.gameMasterOrder;
+        const bOrder = bIsType ? b.typeOrder : b.gameMasterOrder;
+        return aOrder - bOrder
           || localizedName(a).localeCompare(localizedName(b), language === "de" ? "de" : "en");
       });
     }

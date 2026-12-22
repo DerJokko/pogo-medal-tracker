@@ -50,8 +50,8 @@ When an old local save is detected, the app asks before converting its medal IDs
 
 Medal names, activities, and tier targets are maintained in `app.js`. The `MEDAL_GAME_MASTER` table associates the catalog medals with their Game Master badge enum identifiers and order metadata. The enum identifiers were cross-checked against the community-maintained [PokeMiners Game Master data](https://github.com/PokeMiners/game_masters).
 
-The tracker dynamically re-sorts medals using the catalog order and the current rank. Its documented rank factors are `1.00` (no rank), `0.82` (Bronze), `0.64` (Silver), `0.46` (Gold), and `0.28` (Platinum). Type medals are grouped after other medals and retain their listed type order. Unknown medals receive a fallback order so they are not dropped.
+The tracker dynamically sorts first by current rank, descending: Platinum, Gold, Silver, Bronze, then no rank. Within each rank, non-type medals follow their Game Master order, followed by type medals in the original type order. Progress changes immediately recalculate this order. Unknown medals receive a fallback order so they remain visible.
 
-This is a community-informed approximation, not a verified copy of Niantic's client implementation. The exact in-game weighting formula and whether it changes between game versions have not been independently confirmed. Medal requirements can also change; compare updates with the [PokeMiners Game Master](https://github.com/PokeMiners/game_masters), [Bulbapedia medal overview](https://bulbapedia.bulbagarden.net/wiki/Medal_(GO)), and [Serebii medal list](https://www.serebii.net/pokemongo/medals.shtml).
+The medal ordering is based on Game Master metadata, but may not reproduce every detail of Niantic's client sorting. Medal requirements can change; compare updates with the [PokeMiners Game Master](https://github.com/PokeMiners/game_masters), [Bulbapedia medal overview](https://bulbapedia.bulbagarden.net/wiki/Medal_(GO)), and [Serebii medal list](https://www.serebii.net/pokemongo/medals.shtml).
 
 This is an unofficial fan-made tool and is not affiliated with or endorsed by Niantic, Nintendo, or The Pokémon Company.
