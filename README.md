@@ -50,7 +50,7 @@ When an old local save is detected, the app asks before converting its medal IDs
 
 Medal names, activities, and tier targets are maintained in `app.js`. The `MEDAL_GAME_MASTER` table associates the catalog medals with their Game Master badge enum identifiers and order metadata. The enum identifiers were cross-checked against the community-maintained [PokeMiners Game Master data](https://github.com/PokeMiners/game_masters).
 
-The tracker dynamically sorts first by current rank, descending: Platinum, Gold, Silver, Bronze, then no rank. Within each rank, non-type medals follow their Game Master order, followed by type medals in the original type order. Progress changes immediately recalculate this order. Unknown medals receive a fallback order so they remain visible.
+The tracker displays all non-type medals first, then all type medals. Within each group, it sorts by current rank descending: Platinum, Gold, Silver, Bronze, then no rank. Medals at the same rank follow their Game Master order; type medals retain their original type order. Progress changes immediately recalculate this order. Unknown medals receive a fallback order so they remain visible.
 
 The medal ordering is based on Game Master metadata, but may not reproduce every detail of Niantic's client sorting. Medal requirements can change; compare updates with the [PokeMiners Game Master](https://github.com/PokeMiners/game_masters), [Bulbapedia medal overview](https://bulbapedia.bulbagarden.net/wiki/Medal_(GO)), and [Serebii medal list](https://www.serebii.net/pokemongo/medals.shtml).
 

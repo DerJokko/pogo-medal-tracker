@@ -418,13 +418,13 @@
 
     function updateMedalOrder() {
       medalOrder = [...MEDALS].sort((a, b) => {
-        const tierDifference = getTier(entryFor(b.id).progress, b.targets)
-          - getTier(entryFor(a.id).progress, a.targets);
-        if (tierDifference) return tierDifference;
-
         const aIsType = a.gameMasterCategory === "Type";
         const bIsType = b.gameMasterCategory === "Type";
         if (aIsType !== bIsType) return aIsType ? 1 : -1;
+
+        const tierDifference = getTier(entryFor(b.id).progress, b.targets)
+          - getTier(entryFor(a.id).progress, a.targets);
+        if (tierDifference) return tierDifference;
 
         const aOrder = aIsType ? a.typeOrder : a.gameMasterOrder;
         const bOrder = bIsType ? b.typeOrder : b.gameMasterOrder;
