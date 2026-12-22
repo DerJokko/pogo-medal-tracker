@@ -9,6 +9,7 @@ A lightweight, mobile-friendly medal tracker for Pokémon GO. It runs entirely i
 - See the current tier and progress toward the next tier.
 - Mark favorite medals and filter by favorites, category, or search.
 - Switch medal names, descriptions, tier labels, and interface text between English and German.
+- On narrow screens, keep language, export, import, and reset in the gear settings menu while the unlock-all control stays in the top bar.
 - Automatically save progress and favorites in browser `localStorage`.
 - Export a JSON backup, import a save on another browser, or reset all data.
 - Use the responsive layout on desktop and mobile.

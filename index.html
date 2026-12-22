@@ -15,15 +15,30 @@
         <div>MEDAL TRACKER<small>POKÉMON GO COLLECTION</small></div>
       </div>
       <nav class="menu" aria-label="Save options">
-        <label class="sr-only" for="language-select">Game language</label>
-        <select class="language-select" id="language-select" title="Game language">
-          <option value="en">English</option>
-          <option value="de">Deutsch</option>
-        </select>
-        <button class="button" id="export-button" type="button" title="Export your medal save">⇧ <span class="word">Export</span></button>
-        <button class="button" id="import-button" type="button" title="Import a medal save">⇩ <span class="word">Import</span></button>
+        <div class="desktop-settings">
+          <label class="sr-only" for="language-select">Game language</label>
+          <select class="language-select" id="language-select" title="Game language">
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+          </select>
+          <button class="button" id="export-button" type="button" title="Export your medal save">⇧ <span class="word">Export</span></button>
+          <button class="button" id="import-button" type="button" title="Import a medal save">⇩ <span class="word">Import</span></button>
+          <button class="button danger" id="reset-button" type="button" title="Reset all medal progress">↺ <span class="word">Reset</span></button>
+        </div>
         <button class="button" id="unlock-all-button" type="button" aria-pressed="false" title="Unlock all medal progress sliders">🔒 <span class="word">Unlock all</span></button>
-        <button class="button danger" id="reset-button" type="button" title="Reset all medal progress">↺ <span class="word">Reset</span></button>
+        <button class="button settings-toggle" id="settings-toggle" type="button" aria-label="Open settings" aria-expanded="false" title="Settings">⚙</button>
+        <div class="settings-popover" id="settings-popover" hidden>
+          <label class="settings-language">
+            <span id="settings-language-label">Language</span>
+            <select class="language-select" id="mobile-language-select" title="Game language">
+              <option value="en">English</option>
+              <option value="de">Deutsch</option>
+            </select>
+          </label>
+          <button class="button" type="button" data-setting-action="export">⇧ Export</button>
+          <button class="button" type="button" data-setting-action="import">⇩ Import</button>
+          <button class="button danger" type="button" data-setting-action="reset">↺ Reset</button>
+        </div>
         <input class="sr-only" id="import-file" type="file" accept="application/json,.json">
       </nav>
     </header>

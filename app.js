@@ -273,6 +273,9 @@
     const favoritesFilter = document.getElementById("favorites-filter");
     const toast = document.getElementById("toast");
     const languageSelect = document.getElementById("language-select");
+    const mobileLanguageSelect = document.getElementById("mobile-language-select");
+    const settingsToggle = document.getElementById("settings-toggle");
+    const settingsPopover = document.getElementById("settings-popover");
     const LANGUAGE_STORAGE_KEY = "pokemon-go-medal-tracker-language";
     let language = localStorage.getItem(LANGUAGE_STORAGE_KEY) === "de" ? "de" : "en";
     let toastTimer;
@@ -530,6 +533,7 @@
 
     function applyLanguageUI() {
       languageSelect.value = language;
+      mobileLanguageSelect.value = language;
       document.documentElement.lang = language;
       document.title = language === "de" ? "Medaillentracker — Pokémon GO" : "Medal Tracker — Pokémon GO";
       document.getElementById("hero-eyebrow").textContent = text("eyebrow");
@@ -549,14 +553,52 @@
       document.querySelector(".footer").textContent = language === "de"
         ? "Der Fortschritt wird lokal in deinem Browser gespeichert und ist nicht mit deinem Pokémon-GO-Konto verbunden. Exportiere eine Sicherungsdatei, um ein Backup zu behalten oder auf ein anderes Gerät zu wechseln."
         : "Progress is stored locally in your browser and is not connected to your Pokémon GO account. Export a save file to keep a backup or move it to another device.";
+      document.getElementById("settings-language-label").textContent = language === "de" ? "Sprache" : "Language";
+      settingsPopover.querySelector('[data-setting-action="export"]').textContent = language === "de" ? "⇧ Exportieren" : "⇧ Export";
+      settingsPopover.querySelector('[data-setting-action="import"]').textContent = language === "de" ? "⇩ Importieren" : "⇩ Import";
+      settingsPopover.querySelector('[data-setting-action="reset"]').textContent = language === "de" ? "↺ Zurücksetzen" : "↺ Reset";
     }
 
-    languageSelect.addEventListener("change", () => {
-      language = languageSelect.value === "de" ? "de" : "en";
+    function setLanguage(nextLanguage) {
+      language = nextLanguage === "de" ? "de" : "en";
       localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
       applyLanguageUI();
       updateMedalOrder();
       render();
+    }
+
+    languageSelect.addEventListener("change", () => setLanguage(languageSelect.value));
+    mobileLanguageSelect.addEventListener("change", () => setLanguage(mobileLanguageSelect.value));
+
+    function closeSettings() {
+      settingsPopover.hidden = true;
+      settingsToggle.setAttribute("aria-expanded", "false");
+      settingsToggle.setAttribute("aria-label", "Open settings");
+    }
+
+    settingsToggle.addEventListener("click", () => {
+      const willOpen = settingsPopover.hidden;
+      settingsPopover.hidden = !willOpen;
+      settingsToggle.setAttribute("aria-expanded", String(willOpen));
+      settingsToggle.setAttribute("aria-label", willOpen ? "Close settings" : "Open settings");
+    });
+
+    settingsPopover.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-setting-action]");
+      if (!button) return;
+      const action = button.dataset.settingAction;
+      document.getElementById(`${action}-button`).click();
+      closeSettings();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!settingsPopover.hidden && !event.target.closest(".settings-popover") && !event.target.closest("#settings-toggle")) {
+        closeSettings();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !settingsPopover.hidden) closeSettings();
     });
 
     function updateUnlockButton() {
