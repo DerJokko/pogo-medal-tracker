@@ -1,72 +1,57 @@
 # Pokémon GO Medal Tracker
 
-A lightweight, mobile-friendly medal tracker for Pokémon GO. It runs entirely in the browser—there is no account connection, backend, build step, or dependency installation.
+A static, browser-based tracker for Pokémon GO medals. Track medal progress and favorites, view rank progress, and back up or move your save. The site does not connect to a Pokémon GO account and requires no build step or dependencies.
 
 ## Features
 
-- Browse the medal catalog in Pokémon GO display order.
-- Record medal progress with the counter buttons or by entering a count.
-- See the current tier and progress toward the next tier.
-- Mark favorite medals and filter by favorites, category, or search.
-- Switch medal names, descriptions, tier labels, and interface text between English and German.
-- On narrow screens, keep language, export, import, and reset in the gear settings menu while the unlock-all control stays in the top bar.
-- Automatically save progress and favorites in browser `localStorage`.
-- Export a JSON backup, import a save on another browser, or reset all data.
-- Detect and migrate legacy local saves after confirmation; legacy-format backup files can also be imported.
-- Use the responsive layout on desktop and mobile.
+- Catalog of 72 standard, Pokédex, battle, and type medals with Bronze, Silver, Gold, and Platinum targets.
+- Edit progress with the counter, direct number entry, or an optionally unlocked slider.
+- See current medal ranks, progress, collection totals, and favorites.
+- Search medals and filter by category or favorites.
+- Switch the interface, medal names, and descriptions between English and German.
+- Automatically save progress and favorites in this browser.
+- Export a JSON backup, import a backup, or reset the local collection.
+- Detect old save formats. On launch, confirm to migrate a legacy local save; legacy backup files are also recognized and can be imported.
+- Responsive layout, settings popover on narrow screens, and home-screen icons for supported browsers.
 
 ## Project files
 
-- `index.html` contains the page structure and markup.
-- `styles.css` contains the responsive layout and visual styles.
-- `app.js` contains medal data, localization, sorting, state, and interactions.
-- `favicon.png` is retained as the 1254×1254 source image, but is currently unused by the page.
+- `index.html` — page structure, metadata, and links to the assets.
+- `styles.css` — responsive layout and visual styling.
+- `app.js` — medal targets, Game Master badge identifiers, translations, sorting, storage, and interactions.
+- `manifest.webmanifest` — install metadata and Android/Chromium app icons.
+- `apple-touch-icon.png`, `icon-192.png`, and `icon-512.png` — icons referenced by the page or manifest.
+- `favicon.png` — 1254×1254 source image retained in the repository; the page does not load it directly.
 
-## Run locally
+## Run and publish
 
-Open `index.html` in a modern browser. For consistent storage behavior across browsers, you can also serve the folder with any static web server.
+For basic use, open `index.html` in a modern browser. To test install behavior and home-screen support, serve the folder over HTTPS or `localhost`; browsers generally require a secure context for installation.
 
-## Publish with GitHub Pages
+To publish with GitHub Pages:
 
-1. Push this repository to GitHub.
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select the `main` branch and `/ (root)`, then save.
+1. Push the repository to GitHub.
+2. Open **Settings → Pages**.
+3. Choose **Deploy from a branch**, select the `main` branch and `/ (root)`, then save.
+4. Open the published HTTPS URL on the device.
 
-GitHub Pages will provide a public URL for the site. Since the app uses browser-local storage, each browser/device has its own save; export and import a JSON backup to move progress between them.
+## Add to a home screen
 
-## Add to the home screen
+Adding is a user action; the icon is not added automatically. On iPhone or iPad, open the published site in Safari, tap **Share → Add to Home Screen**, review the name, and tap **Add**. iOS uses the `apple-touch-icon.png` image. On Android or desktop Chromium, use the browser's **Install** or **Add to Home screen** option; those browsers use the icons in `manifest.webmanifest`.
 
-The page now includes a web app manifest, `apple-touch-icon` links, and PWA icon sizes. iOS, Android, and desktop browsers can therefore use the medal icon when the page is installed or saved.
+Browsers may cache an old icon. If it does not update after deployment, remove the existing home-screen shortcut and add it again.
 
-**iPhone or iPad (Safari):**
+## Saves and privacy
 
-1. Open the published HTTPS URL.
-2. Tap **Share**.
-3. Tap **Add to Home Screen**.
-4. Confirm the name and tap **Add**.
+Progress and favorites are stored in this browser's `localStorage`; they are not synced between devices and are not sent to a server. Use **Export** to create a backup, then **Import** that file on another device. Import replaces the current collection after confirmation. The language preference is stored separately from medal progress.
 
-Safari will normally use `apple-touch-icon.png` for the home-screen icon. Android and desktop Chromium browsers use the sizes in `manifest.webmanifest`; they may offer an **Install** button or menu option instead of a separate home-screen step.
+When an old local save is detected, the app asks before converting its medal IDs. It removes the old entries only after the updated save has been written successfully. If the prompt is declined, the old save is left intact. Legacy-format backup files show a conversion prompt and can be imported into the current format.
 
-Adding the icon is not fully automatic: the user must add or install the page. If an older home-screen icon remains cached, remove the old shortcut and add it again after the icon files have been deployed. A full-screen PWA experience is provided by the manifest, but iOS does not expose every PWA install option as Android does.
+## Medal data and sorting
 
-## Data and privacy
+Medal names, activities, and tier targets are maintained in `app.js`. The `MEDAL_GAME_MASTER` table associates the catalog medals with their Game Master badge enum identifiers and order metadata. The enum identifiers were cross-checked against the community-maintained [PokeMiners Game Master data](https://github.com/PokeMiners/game_masters).
 
-The medal list and tier targets are included in `index.html`; the site makes no network requests. Progress and favorites stay in the current browser's local storage unless you explicitly export a save. Imported save files replace the data in the current browser after confirmation.
+The tracker dynamically re-sorts medals using the catalog order and the current rank. Its documented rank factors are `1.00` (no rank), `0.82` (Bronze), `0.64` (Silver), `0.46` (Gold), and `0.28` (Platinum). Type medals are grouped after other medals and retain their listed type order. Unknown medals receive a fallback order so they are not dropped.
 
-Medal information can change as Pokémon GO is updated. The catalog order and targets were cross-checked against the community-maintained [Pokémon GO medal reference](https://github.com/lanechase34/pogotracker/blob/main/app/database/seeds/resources/medals.json), [Bulbapedia's medal overview](https://bulbapedia.bulbagarden.net/wiki/Medal_(GO)), and [Serebii's medal list](https://www.serebii.net/pokemongo/medals.shtml). Current in-game values take precedence over outdated Eurogamer or Serebii values when sources conflict.
-
-## In-game sorting
-
-The central `MEDAL_GAME_MASTER` table in `index.html` stores each medal's Badge enum ID, original Game-Master-derived sort value, category, and type-medal position. Core and type enum IDs were checked against the latest PokeMiners [Game Master](https://github.com/PokeMiners/game_masters).
-
-The reconstruction uses a rank-scaled score:
-
-- Standard and Pokédex medals: `gameMasterOrder * rankFactor`
-- Type medals: `10000 + typeOrder * rankFactor`
-- Rank factors: no tier `1.00`, Bronze `0.82`, Silver `0.64`, Gold `0.46`, Platinum `0.28`
-- Unknown medals receive a stable fallback order and remain visible
-
-Type medals therefore remain after all standard medals, while the original 18-type order is retained within that group. Progress changes immediately recalculate the order. The exact rank multipliers in the Silph Road community reconstruction could not be accessed directly in this environment, so the factor values are a documented reconstruction rather than a claim of a verified Niantic implementation detail.
+This is a community-informed approximation, not a verified copy of Niantic's client implementation. The exact in-game weighting formula and whether it changes between game versions have not been independently confirmed. Medal requirements can also change; compare updates with the [PokeMiners Game Master](https://github.com/PokeMiners/game_masters), [Bulbapedia medal overview](https://bulbapedia.bulbagarden.net/wiki/Medal_(GO)), and [Serebii medal list](https://www.serebii.net/pokemongo/medals.shtml).
 
 This is an unofficial fan-made tool and is not affiliated with or endorsed by Niantic, Nintendo, or The Pokémon Company.
