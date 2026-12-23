@@ -431,7 +431,7 @@
 
     function medalImagePath(medal, tierIndex) {
       const imageTier = tierIndex < 0 ? "shadow" : tiers[tierIndex].toLowerCase();
-      return `img/${medal.id}_${imageTier}.png`;
+      return `img/medals/${medal.id}_${imageTier}.png`;
     }
 
     function updateMedalOrder() {
@@ -619,7 +619,9 @@
       languageSelect.value = language;
       mobileLanguageSelect.value = language;
       document.documentElement.lang = language;
-      document.title = language === "de" ? "Medaillentracker — Pokémon GO" : "Medal Tracker — Pokémon GO";
+      if (document.body.dataset.tool !== "home" && document.body.dataset.tool !== "pokedex") {
+        document.title = language === "de" ? "Medaillentracker — Pokémon GO" : "Medal Tracker — Pokémon GO";
+      }
       document.getElementById("hero-eyebrow").textContent = text("eyebrow");
       document.getElementById("page-title").textContent = text("title");
       document.getElementById("hero-subtitle").textContent = text("subtitle");
@@ -646,6 +648,7 @@
     function setLanguage(nextLanguage) {
       language = nextLanguage === "de" ? "de" : "en";
       localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+      window.dispatchEvent(new CustomEvent("app-language-change", { detail: { language } }));
       applyLanguageUI();
       updateMedalOrder();
       render();

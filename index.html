@@ -6,32 +6,33 @@
   <meta name="theme-color" content="#101812">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Medals">
+  <meta name="apple-mobile-web-app-title" content="Pokémon GO Tools">
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>Medal Tracker — Pokémon GO</title>
+  <title>Pokémon GO Tools</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-tool="home">
   <div class="app">
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">✦</span>
-        <div>MEDAL TRACKER<small>POKÉMON GO COLLECTION</small></div>
+        <div>POKÉMON GO TOOLS<small>MEDAL TRACKER &amp; POKÉDEX</small></div>
       </div>
       <nav class="menu" aria-label="Save options">
+        <button class="button tool-home-button" id="tool-home-button" type="button" hidden>← <span class="word" id="tool-home-label">Tools</span></button>
         <div class="desktop-settings">
           <label class="sr-only" for="language-select">Game language</label>
           <select class="language-select" id="language-select" title="Game language">
             <option value="en">English</option>
             <option value="de">Deutsch</option>
           </select>
-          <button class="button" id="export-button" type="button" title="Export your medal save">⇧ <span class="word">Export</span></button>
-          <button class="button" id="import-button" type="button" title="Import a medal save">⇩ <span class="word">Import</span></button>
-          <button class="button danger" id="reset-button" type="button" title="Reset all medal progress">↺ <span class="word">Reset</span></button>
+          <button class="button medal-action" id="export-button" type="button" title="Export your medal save">⇧ <span class="word">Export</span></button>
+          <button class="button medal-action" id="import-button" type="button" title="Import a medal save">⇩ <span class="word">Import</span></button>
+          <button class="button danger medal-action" id="reset-button" type="button" title="Reset all medal progress">↺ <span class="word">Reset</span></button>
         </div>
-        <button class="button" id="unlock-all-button" type="button" aria-pressed="false" title="Unlock all medal progress sliders">🔒 <span class="word">Unlock all</span></button>
+        <button class="button medal-action" id="unlock-all-button" type="button" aria-pressed="false" title="Unlock all medal progress sliders">🔒 <span class="word">Unlock all</span></button>
         <button class="button settings-toggle" id="settings-toggle" type="button" aria-label="Open settings" aria-expanded="false" title="Settings">⚙</button>
         <div class="settings-popover" id="settings-popover" hidden>
           <label class="settings-language">
@@ -50,6 +51,25 @@
     </header>
 
     <main>
+      <section class="tool-home" id="tool-home" aria-labelledby="tool-home-title">
+        <p class="eyebrow">Pokémon GO</p>
+        <h1 id="tool-home-title">Choose your tool</h1>
+        <p class="subtitle" id="tool-home-subtitle">Your collections stay saved locally on this device.</p>
+        <div class="tool-picker">
+          <button class="tool-choice" type="button" data-open-tool="medals">
+            <span class="tool-choice-icon" aria-hidden="true">✦</span>
+            <span><strong>Medal Tracker</strong><small id="medal-tool-description">Track your Pokémon GO medal progress</small></span>
+            <span class="tool-choice-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="tool-choice" type="button" data-open-tool="pokedex">
+            <span class="tool-choice-icon pokedex-icon" aria-hidden="true">◉</span>
+            <span><strong>Pokédex</strong><small id="pokedex-tool-description">Browse Pokémon by region and check them off</small></span>
+            <span class="tool-choice-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="tool-view" id="medal-tool" hidden>
       <section class="hero" aria-labelledby="page-title">
         <div>
           <p class="eyebrow" id="hero-eyebrow">Your journey, at a glance</p>
@@ -82,11 +102,50 @@
       <div class="results-line"><span id="results-count"></span><span>Autosaved on this device</span></div>
       <section class="medal-grid" id="medal-grid" aria-label="Pokémon GO medals"></section>
       <p class="footer">Progress is stored locally in your browser and is not connected to your Pokémon GO account. Export a save file to keep a backup or move it to another device.</p>
+      </div>
+
+      <section class="tool-view pokedex-tool" id="pokedex-tool" hidden>
+        <section class="hero" aria-labelledby="pokedex-title">
+          <div>
+            <p class="eyebrow" id="pokedex-eyebrow">Pokémon-Sammlung</p>
+            <h1 id="pokedex-title">Pokédex</h1>
+            <p class="subtitle" id="pokedex-subtitle">Entdecke alle Pokémon in der Reihenfolge des Nationalen Pokédex.</p>
+          </div>
+          <div class="stats" aria-label="Pokédex-Übersicht">
+            <div class="stat"><strong id="pokedex-count" aria-live="polite">0 / 0</strong><span id="pokedex-count-label">Registered</span></div>
+          </div>
+        </section>
+        <section class="pokedex-toolbar" aria-label="Pokédex-Steuerung">
+          <label class="search-wrap pokedex-search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <span class="sr-only" id="pokedex-search-label">Search Pokémon</span>
+            <input class="search" id="pokedex-search" type="search" placeholder="Pokémon name or number (e.g. Pikachu or 25)" autocomplete="off" aria-labelledby="pokedex-search-label">
+          </label>
+          <button class="button primary" id="pokedex-check-mode" type="button" aria-pressed="false">☑ <span>Check-Modus</span></button>
+          <div class="pokedex-save-actions">
+            <button class="button" id="pokedex-export" type="button">⇧ <span class="word">Export</span></button>
+            <button class="button" id="pokedex-import-button" type="button">⇩ <span class="word">Import</span></button>
+            <button class="button danger" id="pokedex-reset" type="button">↺ <span class="word">Reset</span></button>
+            <input class="sr-only" id="pokedex-import-file" type="file" accept="application/json,.json">
+          </div>
+        </section>
+        <p class="pokedex-hint" id="pokedex-hint">Im Check-Modus kannst du Pokémon antippen, um sie abzuhaken.</p>
+        <p class="pokedex-results" id="pokedex-results" role="status"></p>
+        <div id="pokedex-regions" class="pokedex-regions"></div>
+        <p class="footer" id="pokedex-footer">Species data is bundled from PokéAPI. Sprites load directly from PokéAPI's sprite repository. Progress is saved separately from the Medal Tracker.</p>
+      </section>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="pokedex-toast" role="status" aria-live="polite"></div>
+  <dialog class="pokemon-dialog" id="pokemon-dialog" aria-labelledby="pokemon-dialog-title">
+    <button class="dialog-close" id="pokemon-dialog-close" type="button" aria-label="Schließen">×</button>
+    <div id="pokemon-dialog-content"></div>
+  </dialog>
 
   <script src="app.js" defer></script>
+  <script src="data/pokedex.js" defer></script>
+  <script src="pokedex.js" defer></script>
 </body>
 </html>
 

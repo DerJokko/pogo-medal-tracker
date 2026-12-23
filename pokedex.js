@@ -1,0 +1,376 @@
+"use strict";
+
+(() => {
+  const home = document.getElementById("tool-home");
+  const medalTool = document.getElementById("medal-tool");
+  const pokedexTool = document.getElementById("pokedex-tool");
+  const homeButton = document.getElementById("tool-home-button");
+  const regionsElement = document.getElementById("pokedex-regions");
+  const checkModeButton = document.getElementById("pokedex-check-mode");
+  const searchInput = document.getElementById("pokedex-search");
+  const resultsElement = document.getElementById("pokedex-results");
+  const countElement = document.getElementById("pokedex-count");
+  const dialog = document.getElementById("pokemon-dialog");
+  const dialogContent = document.getElementById("pokemon-dialog-content");
+  const toast = document.getElementById("pokedex-toast");
+  const storageKey = "pokemon-go-pokedex-v1";
+  const pokemon = window.POKEDEX_DATA || [];
+  const regionNames = {
+    en: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Unova", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea" },
+    de: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Einall", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea" }
+  };
+  const strings = {
+    en: {
+      title: "Pokédex — Pokémon GO Tools", eyebrow: "Pokémon collection", pageTitle: "Pokédex",
+      subtitle: "Discover Pokémon in National Pokédex order.", homeTitle: "Choose your tool",
+      homeSubtitle: "Your collections stay saved locally on this device.",
+      medalDescription: "Track your Pokémon GO medal progress", pokedexDescription: "Browse Pokémon by region and check them off",
+      homeLabel: "Tools", exportLabel: "⇧ Export", importLabel: "⇩ Import", resetLabel: "↺ Reset",
+      searchLabel: "Search Pokémon", searchPlaceholder: "Pokémon name or number (e.g. Pikachu or 25)",
+      results: "Showing {shown} of {total} Pokémon", noResults: "No Pokémon found. Try another name or Pokédex number.",
+      caught: "Registered", check: "Check mode", hintOn: "Tap Pokémon to mark or unmark them.",
+      hintOff: "Select a Pokémon to view its PokéAPI information.",
+      footer: "Species data is bundled from PokéAPI. Sprites load directly from PokéAPI's sprite repository. Progress is saved separately from the Medal Tracker.",
+      base: "Base form (no previous evolution listed)", evolvesFrom: "Evolves from",
+      evolution: "Evolution", habitat: "PokéAPI habitat", classification: "Classification",
+      capture: "Pokémon GO availability", noHabitat: "No habitat listed",
+      legend: "Legendary Pokémon (PokéAPI classification)",
+      mythical: "Mythical Pokémon (PokéAPI classification)",
+      ordinary: "Not classified as Legendary or Mythical by PokéAPI.",
+      unavailable: "PokéAPI does not provide Pokémon GO spawn locations, event availability, or raid-only status. These cannot be verified here.",
+      noCondition: "The API does not list an evolution condition.",
+      resetConfirm: "Reset all Pokédex progress? This cannot be undone unless you exported a backup.",
+      importConfirm: "Import this Pokédex save and replace the progress currently stored in this browser?",
+      imported: "Pokédex save imported.", exported: "Pokédex save exported.",
+      resetDone: "Pokédex progress reset.", saveError: "Could not save the Pokédex. Check this browser's storage settings.",
+      invalidFile: "This file is not a valid Pokédex save.", invalidEntries: "The save contains invalid Pokémon entries.",
+      loadError: "Could not load the bundled Pokédex data."
+    },
+    de: {
+      title: "Pokédex — Pokémon-GO-Tools", eyebrow: "Pokémon-Sammlung", pageTitle: "Pokédex",
+      subtitle: "Entdecke Pokémon in der Reihenfolge des Nationalen Pokédex.", homeTitle: "Wähle dein Tool",
+      homeSubtitle: "Deine Sammlungen bleiben lokal auf diesem Gerät gespeichert.",
+      medalDescription: "Verfolge deinen Fortschritt bei Pokémon-GO-Medaillen", pokedexDescription: "Pokémon nach Region entdecken und abhaken",
+      homeLabel: "Zur Auswahl", exportLabel: "⇧ Exportieren", importLabel: "⇩ Importieren", resetLabel: "↺ Zurücksetzen",
+      searchLabel: "Pokémon suchen", searchPlaceholder: "Name oder Nummer (z. B. Pikachu oder 25)",
+      results: "{shown} von {total} Pokémon", noResults: "Keine Pokémon gefunden. Versuche einen anderen Namen oder eine andere Pokédex-Nummer.",
+      caught: "Registriert", check: "Check-Modus", hintOn: "Tippe auf Pokémon, um sie abzuhaken oder die Markierung zu entfernen.",
+      hintOff: "Wähle ein Pokémon aus, um seine PokéAPI-Informationen zu sehen.",
+      footer: "Die Pokémon-Daten sind lokal von PokéAPI eingebunden. Sprites werden direkt aus dem Sprite-Repository von PokéAPI geladen. Dein Fortschritt wird unabhängig vom Medal Tracker gespeichert.",
+      base: "Basisform (keine Vorentwicklung angegeben)", evolvesFrom: "Entwickelt sich aus",
+      evolution: "Entwicklung", habitat: "PokéAPI-Lebensraum", classification: "Klassifikation",
+      capture: "Verfügbarkeit in Pokémon GO", noHabitat: "Kein Lebensraum angegeben",
+      legend: "Legendäres Pokémon (PokéAPI-Klassifikation)",
+      mythical: "Mysteriöses Pokémon (PokéAPI-Klassifikation)",
+      ordinary: "Von PokéAPI nicht als Legendär oder Mysteriös klassifiziert.",
+      unavailable: "PokéAPI enthält keine Pokémon-GO-Spawnorte, Event-Verfügbarkeit oder Information, ob ein Pokémon nur in Raids erscheint. Das lässt sich hier nicht verlässlich angeben.",
+      noCondition: "Die API führt keine Entwicklungsbedingung auf.",
+      resetConfirm: "Den gesamten Pokédex-Fortschritt zurücksetzen? Ohne exportierte Sicherung kann dies nicht rückgängig gemacht werden.",
+      importConfirm: "Diesen Pokédex-Spielstand importieren und den aktuell gespeicherten Fortschritt ersetzen?",
+      imported: "Pokédex-Spielstand importiert.", exported: "Pokédex-Spielstand exportiert.",
+      resetDone: "Pokédex-Fortschritt zurückgesetzt.", saveError: "Pokédex konnte nicht gespeichert werden. Prüfe die Speichereinstellungen des Browsers.",
+      invalidFile: "Diese Datei ist kein gültiger Pokédex-Spielstand.", invalidEntries: "Der Spielstand enthält ungültige Pokémon-Einträge.",
+      loadError: "Die lokal eingebundenen Pokédex-Daten konnten nicht geladen werden."
+    }
+  };
+  let language = localStorage.getItem("pokemon-go-medal-tracker-language") === "de" ? "de" : "en";
+  let checkMode = false;
+  let toastTimer;
+
+  function currentStrings() {
+    return strings[language];
+  }
+
+  function escaped(value) {
+    return String(value || "").replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+  }
+
+  function readCaught() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      if (!saved || typeof saved !== "object" || !saved.caught || typeof saved.caught !== "object" || Array.isArray(saved.caught)) return {};
+      return Object.fromEntries(Object.entries(saved.caught).filter(([id, value]) => /^\d+$/.test(id) && value === true));
+    } catch (error) {
+      console.error("Could not read the saved Pokédex progress.", error);
+      return {};
+    }
+  }
+
+  const caught = readCaught();
+
+  function persist() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ version: 1, caught }));
+      return true;
+    } catch (error) {
+      console.error("Could not save Pokédex progress to this browser.", error);
+      showToast(currentStrings().saveError);
+      return false;
+    }
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
+  }
+
+  function formatApiName(value) {
+    return String(value || "").replace(/-/g, " ").replace(/\b\w/g, (character) => character.toUpperCase());
+  }
+
+  function updateCount() {
+    const total = Object.keys(caught).length;
+    countElement.textContent = `${new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(total)} / ${new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(pokemon.length)}`;
+  }
+
+  function render() {
+    if (!pokemon.length) {
+      regionsElement.textContent = currentStrings().loadError;
+      return;
+    }
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    const numberQuery = query.replace(/^#/, "");
+    const isNumberQuery = /^\d+$/.test(numberQuery);
+    const visiblePokemon = pokemon.filter((entry) => {
+      if (!query) return true;
+      if (isNumberQuery) return entry.id === Number(numberQuery);
+      return `${entry.name} ${entry.nameDe || ""}`.toLocaleLowerCase().includes(query);
+    });
+    const formatNumber = (value) => new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(value);
+    resultsElement.textContent = currentStrings().results
+      .replace("{shown}", formatNumber(visiblePokemon.length))
+      .replace("{total}", formatNumber(pokemon.length));
+    if (!visiblePokemon.length) {
+      regionsElement.innerHTML = `<div class="empty-state">${escaped(currentStrings().noResults)}</div>`;
+      updateCount();
+      return;
+    }
+    const groups = new Map();
+    for (const entry of visiblePokemon) {
+      if (!groups.has(entry.regionOrder)) groups.set(entry.regionOrder, []);
+      groups.get(entry.regionOrder).push(entry);
+    }
+    regionsElement.innerHTML = [...groups.entries()].map(([regionOrder, entries]) => {
+      const regionName = regionNames[language][regionOrder] || `Generation ${entries[0].generation}`;
+      return `<section class="pokedex-region" aria-labelledby="region-${regionOrder}">
+        <div class="pokedex-region-heading"><h2 id="region-${regionOrder}">${escaped(regionName)}</h2><span>${entries.length} Pokémon</span></div>
+        <div class="pokedex-grid">${entries.map((entry) => {
+          const isCaught = Boolean(caught[entry.id]);
+          const name = language === "de" ? entry.nameDe || entry.name : entry.name;
+          return `<button class="pokemon-card${isCaught ? " is-caught" : ""}" type="button" data-pokemon-id="${entry.id}" aria-pressed="${isCaught}" aria-label="#${String(entry.id).padStart(4, "0")} ${escaped(name)}${isCaught ? " — " + escaped(currentStrings().caught) : ""}">
+            <span class="pokemon-number">#${String(entry.id).padStart(4, "0")}</span>
+            <img class="pokemon-sprite" src="${escaped(entry.sprite)}" alt="" width="112" height="112" loading="lazy" decoding="async">
+            <span class="pokemon-name">${escaped(name)}</span>
+          </button>`;
+        }).join("")}</div>
+      </section>`;
+    }).join("");
+    updateCount();
+  }
+
+  function evolutionDescription(entry) {
+    const details = entry.evolutionDetails || [];
+    if (!details.length) return currentStrings().noCondition;
+    const triggerNames = language === "de"
+      ? { "level-up": "Levelaufstieg", trade: "Tausch", "use-item": "Item verwenden", shed: "Abspaltung", spin: "Drehen" }
+      : { "level-up": "level up", trade: "trade", "use-item": "use an item", shed: "shed", spin: "spin" };
+    const labels = language === "de"
+      ? { move: "Attacke", moveType: "Typ", affection: "Zuneigung", beauty: "Schönheit", party: "im Team", trade: "Tausch mit", rain: "bei Regen", upsideDown: "Konsole umdrehen", stats: "Angriff/Verteidigung" }
+      : { move: "Move", moveType: "type", affection: "affection", beauty: "beauty", party: "in party", trade: "trade with", rain: "during rain", upsideDown: "turn device upside down", stats: "Attack/Defense" };
+    return details.map((detail) => {
+      const parts = [];
+      if (detail.trigger) parts.push(triggerNames[detail.trigger] || formatApiName(detail.trigger));
+      if (detail.minLevel) parts.push(`${language === "de" ? "ab Level" : "at level"} ${detail.minLevel}`);
+      if (detail.item) parts.push(`${language === "de" ? "mit" : "using"} ${formatApiName(detail.item)}`);
+      if (detail.heldItem) parts.push(`${language === "de" ? "hält" : "holding"} ${formatApiName(detail.heldItem)}`);
+      if (detail.timeOfDay) parts.push(language === "de" ? ({ day: "tagsüber", night: "nachts" }[detail.timeOfDay] || detail.timeOfDay) : detail.timeOfDay);
+      if (detail.minHappiness !== null && detail.minHappiness !== undefined) parts.push(`${language === "de" ? "Freundschaft" : "happiness"} ≥ ${detail.minHappiness}`);
+      if (detail.location) parts.push(`${language === "de" ? "Ort" : "location"}: ${formatApiName(detail.location)}`);
+      if (detail.minAffection !== null && detail.minAffection !== undefined) parts.push(`${labels.affection} ≥ ${detail.minAffection}`);
+      if (detail.knownMove) parts.push(`${labels.move}: ${formatApiName(detail.knownMove)}`);
+      if (detail.knownMoveType) parts.push(`${labels.moveType}: ${formatApiName(detail.knownMoveType)}`);
+      if (detail.gender !== null && detail.gender !== undefined) parts.push(`${language === "de" ? "Geschlecht" : "gender"}: ${detail.gender === 1 ? (language === "de" ? "weiblich" : "female") : (language === "de" ? "männlich" : "male")}`);
+      if (detail.relativePhysicalStats !== null && detail.relativePhysicalStats !== undefined) {
+        const stats = detail.relativePhysicalStats === -1 ? (language === "de" ? "Angriff < Verteidigung" : "Attack < Defense")
+          : detail.relativePhysicalStats === 1 ? (language === "de" ? "Angriff > Verteidigung" : "Attack > Defense")
+            : `${labels.stats}: ${detail.relativePhysicalStats}`;
+        parts.push(stats);
+      }
+      if (detail.needsOverworldRain) parts.push(labels.rain);
+      if (detail.turnUpsideDown) parts.push(labels.upsideDown);
+      if (detail.partySpecies) parts.push(`${formatApiName(detail.partySpecies)} ${labels.party}`);
+      if (detail.partyType) parts.push(`${formatApiName(detail.partyType)} ${labels.party}`);
+      if (detail.tradeSpecies) parts.push(`${labels.trade} ${formatApiName(detail.tradeSpecies)}`);
+      if (detail.minBeauty) parts.push(`${labels.beauty} ≥ ${detail.minBeauty}`);
+      return parts.join(" · ") || currentStrings().noCondition;
+    }).join(language === "de" ? " oder " : " or ");
+  }
+
+  function showPokemon(entry) {
+    const text = currentStrings();
+    const name = language === "de" ? entry.nameDe || entry.name : entry.name;
+    const parent = entry.evolvesFrom
+      ? (language === "de" ? entry.evolvesFromDe || entry.evolvesFrom : entry.evolvesFrom)
+      : "";
+    const classification = entry.isLegendary ? text.legend
+      : entry.isMythical ? text.mythical : text.ordinary;
+    const habitat = language === "de" ? entry.habitatDe : formatApiName(entry.habitat);
+    dialogContent.innerHTML = `<div class="pokemon-info-head">
+      <img src="${escaped(entry.sprite)}" alt="" width="108" height="108">
+      <div><h2 id="pokemon-dialog-title">${escaped(name)}</h2><p>#${String(entry.id).padStart(4, "0")} · ${escaped(regionNames[language][entry.regionOrder] || "")}</p></div>
+    </div>
+    <section class="pokemon-info-section"><h3>${escaped(text.evolution)}</h3><p>${parent ? `${escaped(text.evolvesFrom)} ${escaped(parent)}.<br>${escaped(evolutionDescription(entry))}` : escaped(text.base)}</p></section>
+    <section class="pokemon-info-section"><h3>${escaped(text.habitat)}</h3><p>${escaped(habitat || text.noHabitat)}</p></section>
+    <section class="pokemon-info-section"><h3>${escaped(text.classification)}</h3><p>${escaped(classification)}</p></section>
+    <section class="pokemon-info-section"><h3>${escaped(text.capture)}</h3><p class="pokemon-info-note">${escaped(text.unavailable)}</p></section>`;
+    dialog.showModal();
+  }
+
+  regionsElement.addEventListener("click", (event) => {
+    const card = event.target.closest(".pokemon-card");
+    if (!card) return;
+    const entry = pokemon.find((item) => item.id === Number(card.dataset.pokemonId));
+    if (!entry) return;
+    if (checkMode) {
+      if (caught[entry.id]) delete caught[entry.id];
+      else caught[entry.id] = true;
+      persist();
+      render();
+    } else {
+      showPokemon(entry);
+    }
+  });
+
+  function setCheckMode(enabled) {
+    checkMode = enabled;
+    checkModeButton.setAttribute("aria-pressed", String(enabled));
+    checkModeButton.querySelector("span").textContent = currentStrings().check;
+    document.getElementById("pokedex-hint").textContent = enabled ? currentStrings().hintOn : currentStrings().hintOff;
+  }
+
+  checkModeButton.addEventListener("click", () => setCheckMode(!checkMode));
+  searchInput.addEventListener("input", render);
+  document.getElementById("pokemon-dialog-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  function updateLanguage() {
+    language = localStorage.getItem("pokemon-go-medal-tracker-language") === "de" ? "de" : "en";
+    const text = currentStrings();
+    document.documentElement.lang = language;
+    if (document.body.dataset.tool === "pokedex") document.title = text.title;
+    document.getElementById("tool-home-title").textContent = text.homeTitle;
+    document.getElementById("tool-home-subtitle").textContent = text.homeSubtitle;
+    document.getElementById("medal-tool-description").textContent = text.medalDescription;
+    document.getElementById("pokedex-tool-description").textContent = text.pokedexDescription;
+    document.getElementById("tool-home-label").textContent = text.homeLabel;
+    document.getElementById("pokedex-eyebrow").textContent = text.eyebrow;
+    document.getElementById("pokedex-title").textContent = text.pageTitle;
+    document.getElementById("pokedex-subtitle").textContent = text.subtitle;
+    document.getElementById("pokedex-count-label").textContent = text.caught;
+    document.getElementById("pokedex-footer").textContent = text.footer;
+    document.getElementById("pokedex-search-label").textContent = text.searchLabel;
+    searchInput.placeholder = text.searchPlaceholder;
+    document.getElementById("pokedex-export").innerHTML = text.exportLabel;
+    document.getElementById("pokedex-import-button").innerHTML = text.importLabel;
+    document.getElementById("pokedex-reset").innerHTML = text.resetLabel;
+    setCheckMode(checkMode);
+    render();
+    if (dialog.open) dialog.close();
+  }
+
+  window.addEventListener("app-language-change", updateLanguage);
+
+  document.getElementById("pokedex-export").addEventListener("click", () => {
+    const backup = {
+      app: "pokemon-go-pokedex",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      caught
+    };
+    const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(file);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `pokemon-go-pokedex-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    showToast(currentStrings().exported);
+  });
+
+  const importInput = document.getElementById("pokedex-import-file");
+  document.getElementById("pokedex-import-button").addEventListener("click", () => importInput.click());
+  importInput.addEventListener("change", async () => {
+    const file = importInput.files && importInput.files[0];
+    if (!file) return;
+    try {
+      const imported = JSON.parse(await file.text());
+      if (!imported || imported.app !== "pokemon-go-pokedex" || imported.version !== 1 || !imported.caught || typeof imported.caught !== "object" || Array.isArray(imported.caught)) {
+        throw new Error(currentStrings().invalidFile);
+      }
+      const validIds = new Set(pokemon.map((entry) => String(entry.id)));
+      const next = {};
+      for (const [id, value] of Object.entries(imported.caught)) {
+        if (!validIds.has(id) || value !== true) throw new Error(currentStrings().invalidEntries);
+        next[id] = true;
+      }
+      if (!window.confirm(currentStrings().importConfirm)) return;
+      for (const id of Object.keys(caught)) delete caught[id];
+      Object.assign(caught, next);
+      const saved = persist();
+      render();
+      if (saved) showToast(currentStrings().imported);
+    } catch (error) {
+      console.error("Could not import Pokédex save.", error);
+      window.alert(error instanceof SyntaxError ? currentStrings().invalidFile : error.message || currentStrings().invalidFile);
+    } finally {
+      importInput.value = "";
+    }
+  });
+
+  document.getElementById("pokedex-reset").addEventListener("click", () => {
+    if (!window.confirm(currentStrings().resetConfirm)) return;
+    for (const id of Object.keys(caught)) delete caught[id];
+    const saved = persist();
+    render();
+    if (saved) showToast(currentStrings().resetDone);
+  });
+
+  function openTool(tool) {
+    const isHome = tool === "home";
+    const isMedals = tool === "medals";
+    home.hidden = !isHome;
+    medalTool.hidden = !isMedals;
+    pokedexTool.hidden = isHome || isMedals;
+    homeButton.hidden = isHome;
+    document.body.dataset.tool = tool;
+    document.querySelectorAll(".settings-popover [data-setting-action]").forEach((button) => {
+      button.hidden = !isMedals;
+    });
+    if (isMedals) document.title = language === "de" ? "Medaillentracker — Pokémon GO" : "Medal Tracker — Pokémon GO";
+    else if (tool === "pokedex") document.title = currentStrings().title;
+    else document.title = "Pokémon GO Tools";
+    if (tool === "pokedex") render();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll("[data-open-tool]").forEach((button) => {
+    button.addEventListener("click", () => openTool(button.dataset.openTool));
+  });
+  homeButton.addEventListener("click", () => openTool("home"));
+
+  document.body.dataset.tool = "home";
+  updateLanguage();
+  document.title = "Pokémon GO Tools";
+  if (!pokemon.length) {
+    console.error("Bundled Pokédex data is missing or empty.");
+    regionsElement.textContent = currentStrings().loadError;
+  }
+})();

@@ -1,7 +1,7 @@
 {
-  "name": "Pokémon GO Medal Tracker",
-  "short_name": "Medals",
-  "description": "Track your Pokémon GO medal progress.",
+  "name": "Pokémon GO Tools",
+  "short_name": "GO Tools",
+  "description": "Track Pokémon GO medals and browse a Pokédex.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

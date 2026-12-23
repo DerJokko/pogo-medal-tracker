@@ -2,8 +2,14 @@
 
 A static, browser-based tracker for Pokémon GO medals. Track medal progress and favorites, view rank progress, and back up or move your save. The site does not connect to a Pokémon GO account and requires no build step or dependencies.
 
+The start page also provides a Pokédex with all Pokémon species currently listed by PokéAPI, grouped by generation and sorted by National Pokédex number. Use Check mode to mark species as registered; outside that mode, select a species for evolution, habitat, and classification details. Pokédex progress has its own local save, import, and export and does not affect medal progress or backups.
+
 ## Features
 
+- Start page to choose between Medal Tracker and Pokédex.
+- Pokédex with four cards per row, generation/region sections, silhouette-style unchecked sprites, a separate check mode, and search by localized name or exact Pokédex number.
+- Pokédex details use PokéAPI evolution chains and species classifications. PokéAPI does not provide Pokémon GO spawn locations, event rotations, or raid-only availability, so the details do not claim those.
+- Independent Pokédex autosave and JSON import/export.
 - Catalog of 72 standard, Pokédex, battle, and type medals with Bronze, Silver, Gold, and Platinum targets.
 - Edit progress with the counter, direct number entry, or an optionally unlocked slider.
 - See current medal ranks, progress, collection totals, and favorites; medal names use the color of their current rank.
@@ -19,14 +25,16 @@ A static, browser-based tracker for Pokémon GO medals. Track medal progress and
 - `index.html` — page structure, metadata, and links to the assets.
 - `styles.css` — responsive layout and visual styling.
 - `app.js` — medal targets, Game Master badge identifiers, translations, sorting, storage, and interactions.
-- `img/` — medal artwork; each medal uses its stable ID and rank suffix (for example, `1-jogger_bronze.png`), with `_shadow` used before Bronze is reached. Alternate Fisher and Rail Staff artwork is retained as `_alternate_<rank>` files and is not used by the tracker.
+- `pokedex.js` — Pokédex display, check mode, details, and independent save/import/export.
+- `data/pokedex.js` — bundled species and evolution data fetched from PokéAPI; refresh it when PokéAPI adds species. Sprites load from the PokéAPI sprite repository.
+- `img/medals/` — medal artwork; each medal uses its stable ID and rank suffix (for example, `1-jogger_bronze.png`), with `_shadow` used before Bronze is reached. Alternate Fisher and Rail Staff artwork is retained as `_alternate_<rank>` files and is not used by the tracker.
 - `manifest.webmanifest` — install metadata and Android/Chromium app icons.
 - `apple-touch-icon.png`, `icon-192.png`, and `icon-512.png` — icons referenced by the page or manifest.
 - `favicon.png` — 1254×1254 source image retained in the repository; the page does not load it directly.
 
 ## Run and publish
 
-For basic use, open `index.html` in a modern browser. To test install behavior and home-screen support, serve the folder over HTTPS or `localhost`; browsers generally require a secure context for installation.
+For basic use, open `index.html` in a modern browser. Pokémon data and the app work locally; Pokédex sprites are loaded from the PokéAPI sprite repository and require an internet connection. To test install behavior and home-screen support, serve the folder over HTTPS or `localhost`; browsers generally require a secure context for installation.
 
 To publish with GitHub Pages:
 
@@ -43,7 +51,7 @@ Browsers may cache an old icon. If it does not update after deployment, remove t
 
 ## Saves and privacy
 
-Progress and favorites are stored in this browser's `localStorage`; they are not synced between devices and are not sent to a server. Use **Export** to create a backup, then **Import** that file on another device. Import replaces the current collection after confirmation. The language preference is stored separately from medal progress.
+Medal progress/favorites and Pokédex progress use separate `localStorage` keys and separate backup formats; importing or resetting one tool does not change the other. Neither is synced between devices or sent to a server. Use the corresponding tool's **Export** and **Import** actions to move a backup. Import replaces that tool's current collection after confirmation. The language preference is stored separately from progress.
 
 When an old local save is detected, the app asks before converting its medal IDs. It removes the old entries only after the updated save has been written successfully. If the prompt is declined, the old save is left intact. Legacy-format backup files show a conversion prompt and can be imported into the current format.
 
