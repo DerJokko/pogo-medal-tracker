@@ -81,6 +81,8 @@
       results: "Showing {shown} of {total} Pokémon", noResults: "No Pokémon found. Try another name or Pokédex number.",
       caught: "Registered", checkStart: "Start check mode", checkStop: "Exit check mode",
       checkAll: "Check all visible", uncheckAll: "Uncheck all visible",
+      checkAllConfirm: "Mark all visible Pokémon as caught?",
+      uncheckAllConfirm: "Remove caught status from all visible Pokémon?",
       hintOn: "Tap Pokémon or use the button to mark all visible Pokémon.",
       hintOff: "Select a Pokémon to view its PokéAPI information.",
       footer: "Species data is bundled from PokéAPI. Sprites load directly from PokéAPI's sprite repository. Progress is saved separately from the Medal Tracker.",
@@ -127,6 +129,8 @@
       results: "{shown} von {total} Pokémon", noResults: "Keine Pokémon gefunden. Versuche einen anderen Namen oder eine andere Pokédex-Nummer.",
       caught: "Registriert", checkStart: "Check-Modus starten", checkStop: "Check-Modus beenden",
       checkAll: "Alle sichtbaren abhaken", uncheckAll: "Alle sichtbaren Haken entfernen",
+      checkAllConfirm: "Alle sichtbaren Pokémon als gefangen markieren?",
+      uncheckAllConfirm: "Den Gefangen-Status aller sichtbaren Pokémon entfernen?",
       hintOn: "Tippe Pokémon an oder hake alle sichtbaren Pokémon auf einmal ab.",
       hintOff: "Wähle ein Pokémon aus, um seine PokéAPI-Informationen zu sehen.",
       footer: "Die Pokémon-Daten sind lokal von PokéAPI eingebunden. Sprites werden direkt aus dem Sprite-Repository von PokéAPI geladen. Dein Fortschritt wird unabhängig vom Medal Tracker gespeichert.",
@@ -484,6 +488,7 @@
   checkModeButton.addEventListener("click", () => setCheckMode(!checkMode));
   checkAllButton.addEventListener("click", () => {
     const shouldCheck = !visiblePokemon.every((entry) => Boolean(caught[entry.id]));
+    if (!window.confirm(shouldCheck ? currentStrings().checkAllConfirm : currentStrings().uncheckAllConfirm)) return;
     for (const entry of visiblePokemon) {
       if (shouldCheck) caught[entry.id] = true;
       else delete caught[entry.id];
