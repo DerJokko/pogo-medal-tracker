@@ -112,7 +112,10 @@
             <p class="subtitle" id="pokedex-subtitle">Entdecke alle Pokémon in der Reihenfolge des Nationalen Pokédex.</p>
           </div>
           <div class="stats" aria-label="Pokédex-Übersicht">
-            <div class="stat"><strong id="pokedex-count" aria-live="polite">0 / 0</strong><span id="pokedex-count-label">Registered</span></div>
+            <button class="stat pokedex-count-button" id="pokedex-progress-open" type="button" aria-haspopup="dialog" aria-controls="pokedex-progress-dialog" aria-expanded="false">
+              <strong id="pokedex-count" aria-live="polite">0 / 0</strong>
+              <span id="pokedex-count-label">Registered · by region</span>
+            </button>
           </div>
         </section>
         <section class="pokedex-toolbar" aria-label="Pokédex-Steuerung">
@@ -130,6 +133,10 @@
             <option id="pokedex-filter-caught" value="caught">Complete</option>
           </select>
           <button class="button primary" id="pokedex-check-mode" type="button" aria-pressed="false">☑ <span>Check-Modus</span></button>
+          <div class="pokedex-scroll-progress" id="pokedex-scroll-progress" aria-live="polite">
+            <strong id="pokedex-current-region"></strong>
+            <span id="pokedex-region-progress"></span>
+          </div>
           <div class="pokedex-save-actions">
             <button class="button" id="pokedex-export" type="button">⇧ <span class="word">Export</span></button>
             <button class="button" id="pokedex-import-button" type="button">⇩ <span class="word">Import</span></button>
@@ -149,6 +156,12 @@
   <dialog class="pokemon-dialog" id="pokemon-dialog" aria-labelledby="pokemon-dialog-title">
     <button class="dialog-close" id="pokemon-dialog-close" type="button" aria-label="Schließen">×</button>
     <div id="pokemon-dialog-content"></div>
+  </dialog>
+  <dialog class="pokemon-dialog region-overview-dialog" id="pokedex-progress-dialog" aria-labelledby="pokedex-progress-title">
+    <button class="dialog-close" id="pokedex-progress-close" type="button" aria-label="Schließen">×</button>
+    <h2 id="pokedex-progress-title">Pokédex-Fortschritt nach Region</h2>
+    <p id="pokedex-progress-description">Registrierte Pokémon in jeder Region.</p>
+    <div id="pokedex-region-summary" class="pokedex-region-summary"></div>
   </dialog>
 
   <script src="app.js" defer></script>

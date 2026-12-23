@@ -6,11 +6,17 @@
   const pokedexTool = document.getElementById("pokedex-tool");
   const homeButton = document.getElementById("tool-home-button");
   const regionsElement = document.getElementById("pokedex-regions");
+  const toolbarElement = document.querySelector(".pokedex-toolbar");
+  const currentRegionElement = document.getElementById("pokedex-current-region");
+  const regionProgressElement = document.getElementById("pokedex-region-progress");
   const checkModeButton = document.getElementById("pokedex-check-mode");
   const searchInput = document.getElementById("pokedex-search");
   const progressFilter = document.getElementById("pokedex-progress-filter");
   const resultsElement = document.getElementById("pokedex-results");
   const countElement = document.getElementById("pokedex-count");
+  const progressOpenButton = document.getElementById("pokedex-progress-open");
+  const progressDialog = document.getElementById("pokedex-progress-dialog");
+  const regionSummaryElement = document.getElementById("pokedex-region-summary");
   const dialog = document.getElementById("pokemon-dialog");
   const dialogContent = document.getElementById("pokemon-dialog-content");
   const toast = document.getElementById("pokedex-toast");
@@ -25,6 +31,11 @@
     en: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Unova", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea" },
     de: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Einall", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea" }
   };
+  const pokemonByRegion = new Map();
+  for (const entry of pokemon) {
+    if (!pokemonByRegion.has(entry.regionOrder)) pokemonByRegion.set(entry.regionOrder, []);
+    pokemonByRegion.get(entry.regionOrder).push(entry);
+  }
   const locationTypeNames = {
     en: {
       "regional-wild": "Regional wild spawn",
@@ -58,6 +69,10 @@
       homeLabel: "Tools", exportLabel: "⇧ Export", importLabel: "⇩ Import", resetLabel: "↺ Reset",
       searchLabel: "Search Pokémon", searchPlaceholder: "Pokémon name or number (e.g. Pikachu or 25)",
       filterLabel: "Filter by progress", filterAll: "All Pokémon", filterMissing: "Missing", filterCaught: "Complete",
+      regionProgress: "{caught} / {total} caught",
+      countLabel: "Registered · by region", countAriaLabel: "View registered Pokémon by region",
+      regionOverviewTitle: "Pokédex progress by region", regionOverviewDescription: "Registered Pokémon in each region.",
+      regionSummaryProgress: "{caught} / {total} registered",
       results: "Showing {shown} of {total} Pokémon", noResults: "No Pokémon found. Try another name or Pokédex number.",
       caught: "Registered", check: "Check mode", hintOn: "Tap Pokémon to mark or unmark them.",
       hintOff: "Select a Pokémon to view its PokéAPI information.",
@@ -97,6 +112,10 @@
       homeLabel: "Zur Auswahl", exportLabel: "⇧ Exportieren", importLabel: "⇩ Importieren", resetLabel: "↺ Zurücksetzen",
       searchLabel: "Pokémon suchen", searchPlaceholder: "Name oder Nummer (z. B. Pikachu oder 25)",
       filterLabel: "Nach Fortschritt filtern", filterAll: "Alle Pokémon", filterMissing: "Fehlende", filterCaught: "Vollständige",
+      regionProgress: "{caught} / {total} gefangen",
+      countLabel: "Registriert · nach Region", countAriaLabel: "Registrierte Pokémon nach Region anzeigen",
+      regionOverviewTitle: "Pokédex-Fortschritt nach Region", regionOverviewDescription: "Registrierte Pokémon in jeder Region.",
+      regionSummaryProgress: "{caught} / {total} registriert",
       results: "{shown} von {total} Pokémon", noResults: "Keine Pokémon gefunden. Versuche einen anderen Namen oder eine andere Pokédex-Nummer.",
       caught: "Registriert", check: "Check-Modus", hintOn: "Tippe auf Pokémon, um sie abzuhaken oder die Markierung zu entfernen.",
       hintOff: "Wähle ein Pokémon aus, um seine PokéAPI-Informationen zu sehen.",
@@ -183,9 +202,55 @@
     countElement.textContent = `${new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(total)} / ${new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(pokemon.length)}`;
   }
 
+  function renderRegionSummary() {
+    const text = currentStrings();
+    const formatNumber = (value) => new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(value);
+    regionSummaryElement.innerHTML = [...pokemonByRegion.entries()].map(([regionOrder, entries]) => {
+      const caughtCount = entries.filter((entry) => Boolean(caught[entry.id])).length;
+      const total = entries.length;
+      const regionName = regionNames[language][regionOrder] || "";
+      const progressText = text.regionSummaryProgress
+        .replace("{caught}", formatNumber(caughtCount))
+        .replace("{total}", formatNumber(total));
+      return `<div class="pokedex-region-summary-row">
+        <div class="pokedex-region-summary-label"><strong>${escaped(regionName)}</strong><span>${escaped(progressText)}</span></div>
+        <progress max="${total}" value="${caughtCount}" aria-label="${escaped(regionName)}"></progress>
+      </div>`;
+    }).join("");
+  }
+
+  function updateStickyRegion() {
+    const isPinned = toolbarElement.getBoundingClientRect().top <= 0 && document.body.dataset.tool === "pokedex";
+    toolbarElement.classList.toggle("is-scrolling", isPinned);
+    if (!isPinned) {
+      toolbarElement.classList.remove("has-current-region");
+      return;
+    }
+    const toolbarBottom = toolbarElement.getBoundingClientRect().bottom;
+    const sections = [...regionsElement.querySelectorAll(".pokedex-region")];
+    const activeSection = sections.find((section) => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.top <= toolbarBottom && bounds.bottom > toolbarBottom;
+    }) || sections.find((section) => section.getBoundingClientRect().top > toolbarBottom) || sections[sections.length - 1];
+    if (!activeSection) {
+      toolbarElement.classList.remove("has-current-region");
+      return;
+    }
+    const regionOrder = Number(activeSection.dataset.regionOrder);
+    const regionEntries = pokemonByRegion.get(regionOrder) || [];
+    const caughtCount = regionEntries.filter((entry) => Boolean(caught[entry.id])).length;
+    const formatNumber = (value) => new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(value);
+    currentRegionElement.textContent = regionNames[language][regionOrder] || "";
+    regionProgressElement.textContent = currentStrings().regionProgress
+      .replace("{caught}", formatNumber(caughtCount))
+      .replace("{total}", formatNumber(regionEntries.length));
+    toolbarElement.classList.add("has-current-region");
+  }
+
   function render() {
     if (!pokemon.length) {
       regionsElement.textContent = currentStrings().loadError;
+      updateStickyRegion();
       return;
     }
     const query = searchInput.value.trim().toLocaleLowerCase();
@@ -209,6 +274,7 @@
     if (!visiblePokemon.length) {
       regionsElement.innerHTML = `<div class="empty-state">${escaped(currentStrings().noResults)}</div>`;
       updateCount();
+      updateStickyRegion();
       return;
     }
     const groups = new Map();
@@ -218,7 +284,7 @@
     }
     regionsElement.innerHTML = [...groups.entries()].map(([regionOrder, entries]) => {
       const regionName = regionNames[language][regionOrder] || `Generation ${entries[0].generation}`;
-      return `<section class="pokedex-region" aria-labelledby="region-${regionOrder}">
+      return `<section class="pokedex-region" data-region-order="${regionOrder}" aria-labelledby="region-${regionOrder}">
         <div class="pokedex-region-heading"><h2 id="region-${regionOrder}">${escaped(regionName)}</h2><span>${entries.length} Pokémon</span></div>
         <div class="pokedex-grid">${entries.map((entry) => {
           const isCaught = Boolean(caught[entry.id]);
@@ -232,6 +298,7 @@
       </section>`;
     }).join("");
     updateCount();
+    updateStickyRegion();
   }
 
   function evolutionDescription(entry) {
@@ -355,6 +422,18 @@
   checkModeButton.addEventListener("click", () => setCheckMode(!checkMode));
   searchInput.addEventListener("input", render);
   progressFilter.addEventListener("change", render);
+  window.addEventListener("scroll", updateStickyRegion, { passive: true });
+  window.addEventListener("resize", updateStickyRegion, { passive: true });
+  progressOpenButton.addEventListener("click", () => {
+    renderRegionSummary();
+    progressDialog.showModal();
+    progressOpenButton.setAttribute("aria-expanded", "true");
+  });
+  document.getElementById("pokedex-progress-close").addEventListener("click", () => progressDialog.close());
+  progressDialog.addEventListener("close", () => progressOpenButton.setAttribute("aria-expanded", "false"));
+  progressDialog.addEventListener("click", (event) => {
+    if (event.target === progressDialog) progressDialog.close();
+  });
   document.getElementById("pokemon-dialog-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
@@ -373,7 +452,10 @@
     document.getElementById("pokedex-eyebrow").textContent = text.eyebrow;
     document.getElementById("pokedex-title").textContent = text.pageTitle;
     document.getElementById("pokedex-subtitle").textContent = text.subtitle;
-    document.getElementById("pokedex-count-label").textContent = text.caught;
+    document.getElementById("pokedex-count-label").textContent = text.countLabel;
+    progressOpenButton.setAttribute("aria-label", text.countAriaLabel);
+    document.getElementById("pokedex-progress-title").textContent = text.regionOverviewTitle;
+    document.getElementById("pokedex-progress-description").textContent = text.regionOverviewDescription;
     document.getElementById("pokedex-footer").textContent = text.footer;
     document.getElementById("pokedex-search-label").textContent = text.searchLabel;
     searchInput.placeholder = text.searchPlaceholder;

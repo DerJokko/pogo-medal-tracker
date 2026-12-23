@@ -120,6 +120,9 @@
       border-radius: 12px;
       background: rgb(25 35 29 / 80%);
     }
+    .pokedex-count-button { color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+    .pokedex-count-button:hover { border-color: var(--green); background: var(--surface-raised); }
+    .pokedex-count-button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
     .stat strong { display: block; font-size: 21px; line-height: 1.2; }
     .stat span { color: var(--muted); font-size: 11px; }
 
@@ -402,6 +405,11 @@
     .pokedex-tool .hero { padding-top: 36px; }
     .pokedex-toolbar { position: sticky; z-index: 3; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgb(164 177 166 / 12%); background: rgb(16 24 18 / 92%); backdrop-filter: blur(14px); }
     .pokedex-save-actions { display: flex; gap: 8px; }
+    .pokedex-scroll-progress { display: none; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; border: 1px solid rgb(131 169 107 / 55%); border-radius: 10px; background: rgb(131 169 107 / 13%); }
+    .pokedex-scroll-progress strong { color: var(--green); font-size: 14px; }
+    .pokedex-scroll-progress span { color: var(--muted); font-size: 12px; }
+    .pokedex-toolbar.has-current-region.is-scrolling .pokedex-save-actions { display: none; }
+    .pokedex-toolbar.has-current-region.is-scrolling .pokedex-scroll-progress { display: flex; }
     .pokedex-search-wrap { flex: 1 1 260px; }
     .pokedex-hint { margin: 12px 0; color: var(--muted); font-size: 13px; }
     .pokedex-results { margin: 10px 0; color: var(--muted); font-size: 12px; }
@@ -435,6 +443,14 @@
     .pokemon-dialog { position: relative; width: min(520px, calc(100vw - 28px)); max-height: min(85vh, 760px); padding: 26px; overflow-y: auto; border: 1px solid #d6c8a4; border-radius: 18px; background: #f7f1df; color: #29313a; box-shadow: 0 24px 80px rgb(0 0 0 / 55%); }
     .pokemon-dialog::backdrop { background: rgb(0 0 0 / 68%); backdrop-filter: blur(3px); }
     .dialog-close { position: absolute; top: 9px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 9px; background: #e7ddc4; color: #29313a; cursor: pointer; font-size: 24px; }
+    .region-overview-dialog h2 { margin: 0; padding-right: 35px; font-size: 22px; }
+    .region-overview-dialog > p { margin: 8px 0 18px; color: #69717a; font-size: 13px; }
+    .pokedex-region-summary { display: grid; gap: 9px; }
+    .pokedex-region-summary-row { padding: 10px 12px; border: 1px solid #d6c8a4; border-radius: 10px; background: #eee6d1; }
+    .pokedex-region-summary-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
+    .pokedex-region-summary-label strong { font-size: 13px; }
+    .pokedex-region-summary-label span { color: #69717a; font-size: 12px; }
+    .pokedex-region-summary-row progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 999px; accent-color: #719d56; }
     .pokemon-info-head { display: flex; align-items: center; gap: 16px; padding-right: 26px; }
     .pokemon-info-head img { width: 108px; height: 108px; object-fit: contain; }
     .pokemon-info-head h2 { margin: 0; font-size: 24px; }
