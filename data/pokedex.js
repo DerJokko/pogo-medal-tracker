@@ -23892,8 +23892,8 @@ window.POKEDEX_DATA = [
     "evolvesFrom": null,
     "evolvesFromDe": null,
     "evolutionDetails": [],
-    "region": "alola",
-    "regionOrder": 7
+    "region": "unknown",
+    "regionOrder": 11
   },
   {
     "id": 809,
@@ -23929,8 +23929,8 @@ window.POKEDEX_DATA = [
         "minBeauty": null
       }
     ],
-    "region": "alola",
-    "regionOrder": 7
+    "region": "unknown",
+    "regionOrder": 11
   },
   {
     "id": 810,

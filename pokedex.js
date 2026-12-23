@@ -32,8 +32,8 @@
   const wildSnapshotLoaded = Array.isArray(wildSpeciesData) && wildSpeciesData.length > 0;
   const wildSpecies = new Set(wildSnapshotLoaded ? wildSpeciesData : []);
   const regionNames = {
-    en: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Unova", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea" },
-    de: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Einall", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea" }
+    en: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Unova", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea", 11: "Unknown" },
+    de: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Einall", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea", 11: "Unbekannt" }
   };
   const pokemonByRegion = new Map();
   for (const entry of pokemon) {
