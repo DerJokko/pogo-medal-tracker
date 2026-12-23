@@ -15,6 +15,7 @@
   const toast = document.getElementById("pokedex-toast");
   const storageKey = "pokemon-go-pokedex-v1";
   const pokemon = window.POKEDEX_DATA || [];
+  const spawnTypes = window.POKEMON_GO_SPAWN_TYPES || {};
   const locationNotes = window.POKEMON_GO_LOCATION_NOTES || {};
   const wildSpeciesData = window.POKEMON_GO_WILD_SPECIES;
   const wildSnapshotLoaded = Array.isArray(wildSpeciesData) && wildSpeciesData.length > 0;
@@ -62,6 +63,11 @@
       base: "Base form (no previous evolution listed)", evolvesFrom: "Evolves from",
       evolution: "Evolution", habitat: "PokéAPI habitat", classification: "Classification",
       capture: "Pokémon GO availability", noHabitat: "No habitat listed",
+      spawnType: "Spawn type",
+      spawnLegendary: "Legendary (spawn-type overview)",
+      spawnEvolution: "Evolution only (spawn-type overview)",
+      spawnEvent: "Event only (spawn-type overview)",
+      spawnTypeNote: "From the supplied overview; this does not confirm current availability.",
       legend: "Legendary Pokémon (PokéAPI classification)",
       mythical: "Mythical Pokémon (PokéAPI classification)",
       ordinary: "Not classified as Legendary or Mythical by PokéAPI.",
@@ -95,6 +101,11 @@
       base: "Basisform (keine Vorentwicklung angegeben)", evolvesFrom: "Entwickelt sich aus",
       evolution: "Entwicklung", habitat: "PokéAPI-Lebensraum", classification: "Klassifikation",
       capture: "Verfügbarkeit in Pokémon GO", noHabitat: "Kein Lebensraum angegeben",
+      spawnType: "Spawn-Typ",
+      spawnLegendary: "Legendär (Spawn-Typ-Übersicht)",
+      spawnEvolution: "Nur durch Entwicklung (Spawn-Typ-Übersicht)",
+      spawnEvent: "Eventgebunden (Spawn-Typ-Übersicht)",
+      spawnTypeNote: "Aus der bereitgestellten Übersicht; keine Bestätigung der aktuellen Verfügbarkeit.",
       legend: "Legendäres Pokémon (PokéAPI-Klassifikation)",
       mythical: "Mysteriöses Pokémon (PokéAPI-Klassifikation)",
       ordinary: "Von PokéAPI nicht als Legendär oder Mysteriös klassifiziert.",
@@ -258,6 +269,15 @@
   function availabilityDetails(entry, name) {
     const records = locationNotes[String(entry.id)] || [];
     const text = currentStrings();
+    const spawnTypeLabels = {
+      legendary: text.spawnLegendary,
+      "evolution-only": text.spawnEvolution,
+      "event-only": text.spawnEvent
+    };
+    const spawnTypeLabel = spawnTypeLabels[spawnTypes[String(entry.id)]];
+    const spawnTypeInfo = spawnTypeLabel
+      ? `<div class="pokemon-wild-status pokemon-spawn-type"><strong>${escaped(text.spawnType)}</strong><p>${escaped(spawnTypeLabel)}</p><p>${escaped(text.spawnTypeNote)}</p></div>`
+      : "";
     const isListedAsWild = wildSpecies.has(entry.id);
     const hasRegionalWildNote = records.some((record) => ["regional-wild", "regional-raid-wild", "regional-event-wild"].includes(record.type));
     const wildStatus = !wildSnapshotLoaded ? text.wildSnapshotUnavailable
@@ -266,7 +286,7 @@
     const sourceLink = `<a href="https://pokemongo.fandom.com/wiki/Category:Pok%C3%A9mon_available_in_wild" target="_blank" rel="noopener noreferrer">${escaped(text.wildCategory)}</a>`;
     const status = `<div class="pokemon-wild-status"><strong>${sourceLink}</strong><p>${escaped(wildStatus)}</p></div>`;
     if (!records.length) {
-      return `${status}<p class="pokemon-info-note">${escaped(text.unavailable)}</p><p class="pokemon-info-note">${escaped(text.wildSnapshot)}</p>`;
+      return `${spawnTypeInfo}${status}<p class="pokemon-info-note">${escaped(text.unavailable)}</p><p class="pokemon-info-note">${escaped(text.wildSnapshot)}</p>`;
     }
     const entries = records.map((record) => {
       const label = record.form || name;
@@ -281,7 +301,7 @@
         ${method ? `<span>${escaped(method)}</span>` : ""}
       </div>`;
     }).join("");
-    return `${status}<div class="pokemon-location-list">${entries}</div><p class="pokemon-info-note">${escaped(text.availabilityNote)}</p><p class="pokemon-info-note">${escaped(text.wildSnapshot)}</p>`;
+    return `${spawnTypeInfo}${status}<div class="pokemon-location-list">${entries}</div><p class="pokemon-info-note">${escaped(text.availabilityNote)}</p><p class="pokemon-info-note">${escaped(text.wildSnapshot)}</p>`;
   }
 
   function showPokemon(entry) {
