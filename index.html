@@ -36,6 +36,7 @@
           <button class="button danger pokedex-action" id="pokedex-reset" type="button">↺ <span class="word">Reset</span></button>
         </div>
         <button class="button medal-action" id="unlock-all-button" type="button" aria-pressed="false" title="Unlock all medal progress sliders">🔒 <span class="word">Unlock all</span></button>
+        <button class="button pokedex-action pokedex-lock-button" id="pokedex-check-mode" type="button" aria-pressed="false" title="Check mode">🔒</button>
         <button class="button settings-toggle" id="settings-toggle" type="button" aria-label="Open settings" aria-expanded="false" title="Settings">⚙</button>
         <div class="settings-popover" id="settings-popover" hidden>
           <label class="settings-language">
@@ -143,7 +144,6 @@
             <input id="pokedex-favorites-filter" type="checkbox">
             <span id="pokedex-favorites-label">★ Favorites</span>
           </label>
-          <button class="button primary" id="pokedex-check-mode" type="button" aria-pressed="false"><span class="check-mode-icon" aria-hidden="true">🔒</span> <span>Check-Modus starten</span></button>
           <button class="button pokedex-check-all" id="pokedex-check-all" type="button" hidden>Alle sichtbaren abhaken</button>
           <div class="pokedex-scroll-progress" id="pokedex-scroll-progress" aria-live="polite">
             <strong id="pokedex-current-region"></strong>

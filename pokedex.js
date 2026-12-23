@@ -474,8 +474,9 @@
   function setCheckMode(enabled) {
     checkMode = enabled;
     checkModeButton.setAttribute("aria-pressed", String(enabled));
-    checkModeButton.querySelector(".check-mode-icon").textContent = enabled ? "🔓" : "🔒";
-    checkModeButton.querySelector("span:last-child").textContent = enabled ? currentStrings().checkStop : currentStrings().checkStart;
+    checkModeButton.textContent = enabled ? "🔓" : "🔒";
+    checkModeButton.title = enabled ? currentStrings().checkStop : currentStrings().checkStart;
+    checkModeButton.setAttribute("aria-label", checkModeButton.title);
     document.getElementById("pokedex-hint").textContent = enabled ? currentStrings().hintOn : currentStrings().hintOff;
     updateCheckAllButton();
   }
