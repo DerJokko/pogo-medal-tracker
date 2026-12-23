@@ -443,6 +443,15 @@
     .pokemon-info-section h3 { margin: 0 0 4px; color: #c63d3a; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
     .pokemon-info-section p { margin: 0; font-size: 14px; }
     .pokemon-info-note { margin-top: 17px !important; padding: 10px 12px; border-radius: 10px; background: #e7ddc4; color: #5d6670; font-size: 12px !important; }
+    .pokemon-wild-status { margin-bottom: 9px; padding: 10px 12px; border-left: 3px solid #719d56; border-radius: 8px; background: #e9ecd9; }
+    .pokemon-wild-status strong { display: block; margin-bottom: 3px; font-size: 12px; }
+    .pokemon-wild-status a { color: #395b2d; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    .pokemon-wild-status p { font-size: 12px; }
+    .pokemon-location-list { display: grid; gap: 8px; }
+    .pokemon-location-entry { padding: 10px 12px; border: 1px solid #d6c8a4; border-radius: 10px; background: #eee6d1; }
+    .pokemon-location-entry strong { display: block; font-size: 13px; }
+    .pokemon-location-entry p { margin: 3px 0; font-size: 13px; }
+    .pokemon-location-entry span { color: #69717a; font-size: 11px; font-weight: 650; }
 
     @media (max-width: 1000px) { .medal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 680px) {

@@ -8,7 +8,7 @@ The start page also provides a Pokédex with all Pokémon species currently list
 
 - Start page to choose between Medal Tracker and Pokédex.
 - Pokédex with four cards per row, generation/region sections, silhouette-style unchecked sprites, a separate check mode, and search by localized name or exact Pokédex number.
-- Pokédex details use PokéAPI evolution chains and species classifications. PokéAPI does not provide Pokémon GO spawn locations, event rotations, or raid-only availability, so the details do not claim those.
+- Pokédex details use PokéAPI evolution chains and species classifications, a local snapshot of the [Pokémon GO Wiki wild-availability category](https://pokemongo.fandom.com/wiki/Category:Pok%C3%A9mon_available_in_wild), and curated regional notes for the species and forms listed in `data/pokemon-go-locations.js`. Wiki category membership does not guarantee a current spawn; regional notes may change with events or game updates.
 - Independent Pokédex autosave and JSON import/export.
 - Catalog of 72 standard, Pokédex, battle, and type medals with Bronze, Silver, Gold, and Platinum targets.
 - Edit progress with the counter, direct number entry, or an optionally unlocked slider.
@@ -27,6 +27,8 @@ The start page also provides a Pokédex with all Pokémon species currently list
 - `app.js` — medal targets, Game Master badge identifiers, translations, sorting, storage, and interactions.
 - `pokedex.js` — Pokédex display, check mode, details, and independent save/import/export.
 - `data/pokedex.js` — bundled species and evolution data fetched from PokéAPI; refresh it when PokéAPI adds species. Sprites load from the PokéAPI sprite repository.
+- `data/pokemon-go-locations.js` — curated regional spawn, form, egg, raid, and postcard notes.
+- `data/pokemon-go-wild.js` — species in the linked Pokémon GO Wiki wild-availability category snapshot.
 - `img/medals/` — medal artwork; each medal uses its stable ID and rank suffix (for example, `1-jogger_bronze.png`), with `_shadow` used before Bronze is reached. Alternate Fisher and Rail Staff artwork is retained as `_alternate_<rank>` files and is not used by the tracker.
 - `manifest.webmanifest` — install metadata and Android/Chromium app icons.
 - `apple-touch-icon.png`, `icon-192.png`, and `icon-512.png` — icons referenced by the page or manifest.

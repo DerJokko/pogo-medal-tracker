@@ -15,9 +15,37 @@
   const toast = document.getElementById("pokedex-toast");
   const storageKey = "pokemon-go-pokedex-v1";
   const pokemon = window.POKEDEX_DATA || [];
+  const locationNotes = window.POKEMON_GO_LOCATION_NOTES || {};
+  const wildSpeciesData = window.POKEMON_GO_WILD_SPECIES;
+  const wildSnapshotLoaded = Array.isArray(wildSpeciesData) && wildSpeciesData.length > 0;
+  const wildSpecies = new Set(wildSnapshotLoaded ? wildSpeciesData : []);
   const regionNames = {
     en: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Unova", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea" },
     de: { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Einall", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Hisui", 10: "Paldea" }
+  };
+  const locationTypeNames = {
+    en: {
+      "regional-wild": "Regional wild spawn",
+      "regional-form": "Regional form",
+      "regional-evolution": "Regional evolution",
+      "regional-egg": "Regional egg",
+      "regional-raid": "Regional raid boss",
+      "regional-raid-wild": "Regional raid boss and rare wild spawn",
+      postcards: "Postcard encounters",
+      "form-change": "Regional form change",
+      "regional-event-wild": "Regional wild spawn during an event"
+    },
+    de: {
+      "regional-wild": "Regionaler Wildspawn",
+      "regional-form": "Regionale Form",
+      "regional-evolution": "Regionale Entwicklung",
+      "regional-egg": "Regionales Ei",
+      "regional-raid": "Regionaler Raid-Boss",
+      "regional-raid-wild": "Regionaler Raid-Boss und seltener Wildspawn",
+      postcards: "Postkarten-Begegnungen",
+      "form-change": "Regionale Formänderung",
+      "regional-event-wild": "Regionaler Wildspawn während eines Events"
+    }
   };
   const strings = {
     en: {
@@ -37,7 +65,14 @@
       legend: "Legendary Pokémon (PokéAPI classification)",
       mythical: "Mythical Pokémon (PokéAPI classification)",
       ordinary: "Not classified as Legendary or Mythical by PokéAPI.",
-      unavailable: "PokéAPI does not provide Pokémon GO spawn locations, event availability, or raid-only status. These cannot be verified here.",
+      wildCategory: "Wild availability · Pokémon GO Wiki",
+      wildListed: "Listed in the linked Pokémon GO Wiki category for Pokémon available in the wild.",
+      wildNotListed: "Not listed in that category; this does not prove the Pokémon cannot appear in the wild.",
+      wildRegionalNote: "Regional wild availability is noted below, although this species is not in the linked category.",
+      wildSnapshotUnavailable: "The bundled wild-availability category could not be loaded.",
+      wildSnapshot: "This wiki category is a snapshot and does not guarantee a current wild spawn.",
+      unavailable: "No regional location details are listed here. The category does not specify exact locations or current encounter conditions.",
+      availabilityNote: "Regional locations and encounter methods can change with events and game updates.",
       noCondition: "The API does not list an evolution condition.",
       resetConfirm: "Reset all Pokédex progress? This cannot be undone unless you exported a backup.",
       importConfirm: "Import this Pokédex save and replace the progress currently stored in this browser?",
@@ -63,7 +98,14 @@
       legend: "Legendäres Pokémon (PokéAPI-Klassifikation)",
       mythical: "Mysteriöses Pokémon (PokéAPI-Klassifikation)",
       ordinary: "Von PokéAPI nicht als Legendär oder Mysteriös klassifiziert.",
-      unavailable: "PokéAPI enthält keine Pokémon-GO-Spawnorte, Event-Verfügbarkeit oder Information, ob ein Pokémon nur in Raids erscheint. Das lässt sich hier nicht verlässlich angeben.",
+      wildCategory: "Wildverfügbarkeit · Pokémon-GO-Wiki",
+      wildListed: "In der verlinkten Pokémon-GO-Wiki-Kategorie für wild verfügbare Pokémon aufgeführt.",
+      wildNotListed: "Nicht in dieser Kategorie aufgeführt; das beweist nicht, dass das Pokémon nie wild erscheint.",
+      wildRegionalNote: "Eine regionale Wildverfügbarkeit ist unten angegeben, obwohl die Art nicht in der verlinkten Kategorie steht.",
+      wildSnapshotUnavailable: "Die lokal eingebundene Wild-Kategorie konnte nicht geladen werden.",
+      wildSnapshot: "Diese Wiki-Kategorie ist eine Momentaufnahme und garantiert kein aktuelles wildes Erscheinen.",
+      unavailable: "Hier sind keine regionalen Fundorte hinterlegt. Die Kategorie nennt keine genauen Orte oder aktuellen Begegnungsbedingungen.",
+      availabilityNote: "Regionale Fundorte und Begegnungsarten können sich durch Events und Spielupdates ändern.",
       noCondition: "Die API führt keine Entwicklungsbedingung auf.",
       resetConfirm: "Den gesamten Pokédex-Fortschritt zurücksetzen? Ohne exportierte Sicherung kann dies nicht rückgängig gemacht werden.",
       importConfirm: "Diesen Pokédex-Spielstand importieren und den aktuell gespeicherten Fortschritt ersetzen?",
@@ -138,7 +180,10 @@
     const visiblePokemon = pokemon.filter((entry) => {
       if (!query) return true;
       if (isNumberQuery) return entry.id === Number(numberQuery);
-      return `${entry.name} ${entry.nameDe || ""}`.toLocaleLowerCase().includes(query);
+      const regionalNames = (locationNotes[String(entry.id)] || [])
+        .map((note) => `${note.form || ""} ${note.method || ""}`)
+        .join(" ");
+      return `${entry.name} ${entry.nameDe || ""} ${regionalNames}`.toLocaleLowerCase().includes(query);
     });
     const formatNumber = (value) => new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(value);
     resultsElement.textContent = currentStrings().results
@@ -210,6 +255,35 @@
     }).join(language === "de" ? " oder " : " or ");
   }
 
+  function availabilityDetails(entry, name) {
+    const records = locationNotes[String(entry.id)] || [];
+    const text = currentStrings();
+    const isListedAsWild = wildSpecies.has(entry.id);
+    const hasRegionalWildNote = records.some((record) => ["regional-wild", "regional-raid-wild", "regional-event-wild"].includes(record.type));
+    const wildStatus = !wildSnapshotLoaded ? text.wildSnapshotUnavailable
+      : isListedAsWild ? text.wildListed
+        : hasRegionalWildNote ? text.wildRegionalNote : text.wildNotListed;
+    const sourceLink = `<a href="https://pokemongo.fandom.com/wiki/Category:Pok%C3%A9mon_available_in_wild" target="_blank" rel="noopener noreferrer">${escaped(text.wildCategory)}</a>`;
+    const status = `<div class="pokemon-wild-status"><strong>${sourceLink}</strong><p>${escaped(wildStatus)}</p></div>`;
+    if (!records.length) {
+      return `${status}<p class="pokemon-info-note">${escaped(text.unavailable)}</p><p class="pokemon-info-note">${escaped(text.wildSnapshot)}</p>`;
+    }
+    const entries = records.map((record) => {
+      const label = record.form || name;
+      const method = record.method
+        ? (language === "de" ? record.method.replace(/^Evolve /, "Entwicklung aus ") : record.method)
+        : "";
+      const type = locationTypeNames[language][record.type] || "";
+      return `<div class="pokemon-location-entry">
+        <strong>${escaped(label)}</strong>
+        <p>${escaped(record.location)}</p>
+        <span>${escaped(type)}</span>
+        ${method ? `<span>${escaped(method)}</span>` : ""}
+      </div>`;
+    }).join("");
+    return `${status}<div class="pokemon-location-list">${entries}</div><p class="pokemon-info-note">${escaped(text.availabilityNote)}</p><p class="pokemon-info-note">${escaped(text.wildSnapshot)}</p>`;
+  }
+
   function showPokemon(entry) {
     const text = currentStrings();
     const name = language === "de" ? entry.nameDe || entry.name : entry.name;
@@ -226,7 +300,7 @@
     <section class="pokemon-info-section"><h3>${escaped(text.evolution)}</h3><p>${parent ? `${escaped(text.evolvesFrom)} ${escaped(parent)}.<br>${escaped(evolutionDescription(entry))}` : escaped(text.base)}</p></section>
     <section class="pokemon-info-section"><h3>${escaped(text.habitat)}</h3><p>${escaped(habitat || text.noHabitat)}</p></section>
     <section class="pokemon-info-section"><h3>${escaped(text.classification)}</h3><p>${escaped(classification)}</p></section>
-    <section class="pokemon-info-section"><h3>${escaped(text.capture)}</h3><p class="pokemon-info-note">${escaped(text.unavailable)}</p></section>`;
+    <section class="pokemon-info-section"><h3>${escaped(text.capture)}</h3>${availabilityDetails(entry, name)}</section>`;
     dialog.showModal();
   }
 
@@ -373,4 +447,5 @@
     console.error("Bundled Pokédex data is missing or empty.");
     regionsElement.textContent = currentStrings().loadError;
   }
+  if (!wildSnapshotLoaded) console.error("Bundled wild-availability data is missing or invalid.");
 })();
