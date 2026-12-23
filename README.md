@@ -32,6 +32,7 @@ The start page also provides a Pokédex with all Pokémon species currently list
 - `data/pokemon-go-wild.js` — species in the linked Pokémon GO Wiki wild-availability category snapshot.
 - `img/medals/` — medal artwork; each medal uses its stable ID and rank suffix (for example, `1-jogger_bronze.png`), with `_shadow` used before Bronze is reached. Alternate Fisher and Rail Staff artwork is retained as `_alternate_<rank>` files and is not used by the tracker.
 - `manifest.webmanifest` — install metadata and Android/Chromium app icons.
+- `pokedex.png` — icon for the Pokédex tool on the start page.
 - `apple-touch-icon.png`, `icon-192.png`, and `icon-512.png` — icons referenced by the page or manifest.
 - `favicon.png` — 1254×1254 source image retained in the repository; the page does not load it directly.
 
