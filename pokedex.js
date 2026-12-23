@@ -8,6 +8,7 @@
   const regionsElement = document.getElementById("pokedex-regions");
   const checkModeButton = document.getElementById("pokedex-check-mode");
   const searchInput = document.getElementById("pokedex-search");
+  const progressFilter = document.getElementById("pokedex-progress-filter");
   const resultsElement = document.getElementById("pokedex-results");
   const countElement = document.getElementById("pokedex-count");
   const dialog = document.getElementById("pokemon-dialog");
@@ -56,6 +57,7 @@
       medalDescription: "Track your Pokémon GO medal progress", pokedexDescription: "Browse Pokémon by region and check them off",
       homeLabel: "Tools", exportLabel: "⇧ Export", importLabel: "⇩ Import", resetLabel: "↺ Reset",
       searchLabel: "Search Pokémon", searchPlaceholder: "Pokémon name or number (e.g. Pikachu or 25)",
+      filterLabel: "Filter by progress", filterAll: "All Pokémon", filterMissing: "Missing", filterCaught: "Complete",
       results: "Showing {shown} of {total} Pokémon", noResults: "No Pokémon found. Try another name or Pokédex number.",
       caught: "Registered", check: "Check mode", hintOn: "Tap Pokémon to mark or unmark them.",
       hintOff: "Select a Pokémon to view its PokéAPI information.",
@@ -94,6 +96,7 @@
       medalDescription: "Verfolge deinen Fortschritt bei Pokémon-GO-Medaillen", pokedexDescription: "Pokémon nach Region entdecken und abhaken",
       homeLabel: "Zur Auswahl", exportLabel: "⇧ Exportieren", importLabel: "⇩ Importieren", resetLabel: "↺ Zurücksetzen",
       searchLabel: "Pokémon suchen", searchPlaceholder: "Name oder Nummer (z. B. Pikachu oder 25)",
+      filterLabel: "Nach Fortschritt filtern", filterAll: "Alle Pokémon", filterMissing: "Fehlende", filterCaught: "Vollständige",
       results: "{shown} von {total} Pokémon", noResults: "Keine Pokémon gefunden. Versuche einen anderen Namen oder eine andere Pokédex-Nummer.",
       caught: "Registriert", check: "Check-Modus", hintOn: "Tippe auf Pokémon, um sie abzuhaken oder die Markierung zu entfernen.",
       hintOff: "Wähle ein Pokémon aus, um seine PokéAPI-Informationen zu sehen.",
@@ -188,7 +191,10 @@
     const query = searchInput.value.trim().toLocaleLowerCase();
     const numberQuery = query.replace(/^#/, "");
     const isNumberQuery = /^\d+$/.test(numberQuery);
+    const progress = progressFilter.value;
     const visiblePokemon = pokemon.filter((entry) => {
+      const isCaught = Boolean(caught[entry.id]);
+      if ((progress === "missing" && isCaught) || (progress === "caught" && !isCaught)) return false;
       if (!query) return true;
       if (isNumberQuery) return entry.id === Number(numberQuery);
       const regionalNames = (locationNotes[String(entry.id)] || [])
@@ -348,6 +354,7 @@
 
   checkModeButton.addEventListener("click", () => setCheckMode(!checkMode));
   searchInput.addEventListener("input", render);
+  progressFilter.addEventListener("change", render);
   document.getElementById("pokemon-dialog-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
@@ -370,6 +377,10 @@
     document.getElementById("pokedex-footer").textContent = text.footer;
     document.getElementById("pokedex-search-label").textContent = text.searchLabel;
     searchInput.placeholder = text.searchPlaceholder;
+    document.getElementById("pokedex-progress-filter-label").textContent = text.filterLabel;
+    document.getElementById("pokedex-filter-all").textContent = text.filterAll;
+    document.getElementById("pokedex-filter-missing").textContent = text.filterMissing;
+    document.getElementById("pokedex-filter-caught").textContent = text.filterCaught;
     document.getElementById("pokedex-export").innerHTML = text.exportLabel;
     document.getElementById("pokedex-import-button").innerHTML = text.importLabel;
     document.getElementById("pokedex-reset").innerHTML = text.resetLabel;

@@ -121,6 +121,14 @@
             <span class="sr-only" id="pokedex-search-label">Search Pokémon</span>
             <input class="search" id="pokedex-search" type="search" placeholder="Pokémon name or number (e.g. Pikachu or 25)" autocomplete="off" aria-labelledby="pokedex-search-label">
           </label>
+          <label class="sr-only" for="pokedex-progress-filter">
+            <span id="pokedex-progress-filter-label">Filter by progress</span>
+          </label>
+          <select id="pokedex-progress-filter" aria-labelledby="pokedex-progress-filter-label">
+            <option id="pokedex-filter-all" value="all">All Pokémon</option>
+            <option id="pokedex-filter-missing" value="missing">Missing</option>
+            <option id="pokedex-filter-caught" value="caught">Complete</option>
+          </select>
           <button class="button primary" id="pokedex-check-mode" type="button" aria-pressed="false">☑ <span>Check-Modus</span></button>
           <div class="pokedex-save-actions">
             <button class="button" id="pokedex-export" type="button">⇧ <span class="word">Export</span></button>
