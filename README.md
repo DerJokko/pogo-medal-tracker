@@ -7,7 +7,7 @@ The start page also provides a Pokédex with all Pokémon species currently list
 ## Features
 
 - Start page to choose between Medal Tracker and Pokédex.
-- Pokédex with four cards per row, generation/region sections, silhouette-style unchecked sprites, a separate check mode, search by localized name or exact Pokédex number, filters for all, missing, or registered Pokémon, a sticky per-region progress indicator while scrolling, and a clickable regional progress overview.
+- Pokédex with four cards per row, generation/region sections, silhouette-style unchecked sprites, a check mode with bulk check/uncheck for visible Pokémon, search by localized name or exact Pokédex number, filters for all, missing, or registered Pokémon, a sticky per-region progress indicator while scrolling, and a clickable regional progress overview. Pokédex export, import, and reset actions stay in the shared header or its mobile settings menu.
 - Pokédex details use PokéAPI evolution chains and species classifications, a local snapshot of the [Pokémon GO Wiki wild-availability category](https://pokemongo.fandom.com/wiki/Category:Pok%C3%A9mon_available_in_wild), supplied spawn-type categories, and curated regional notes for the species and forms listed in `data/pokemon-go-locations.js`. These categories do not guarantee current availability; regional notes may change with events or game updates.
 - Independent Pokédex autosave and JSON import/export.
 - Catalog of 72 standard, Pokédex, battle, and type medals with Bronze, Silver, Gold, and Platinum targets.

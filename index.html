@@ -31,6 +31,9 @@
           <button class="button medal-action" id="export-button" type="button" title="Export your medal save">⇧ <span class="word">Export</span></button>
           <button class="button medal-action" id="import-button" type="button" title="Import a medal save">⇩ <span class="word">Import</span></button>
           <button class="button danger medal-action" id="reset-button" type="button" title="Reset all medal progress">↺ <span class="word">Reset</span></button>
+          <button class="button pokedex-action" id="pokedex-export" type="button">⇧ <span class="word">Export</span></button>
+          <button class="button pokedex-action" id="pokedex-import-button" type="button">⇩ <span class="word">Import</span></button>
+          <button class="button danger pokedex-action" id="pokedex-reset" type="button">↺ <span class="word">Reset</span></button>
         </div>
         <button class="button medal-action" id="unlock-all-button" type="button" aria-pressed="false" title="Unlock all medal progress sliders">🔒 <span class="word">Unlock all</span></button>
         <button class="button settings-toggle" id="settings-toggle" type="button" aria-label="Open settings" aria-expanded="false" title="Settings">⚙</button>
@@ -45,8 +48,12 @@
           <button class="button" type="button" data-setting-action="export">⇧ Export</button>
           <button class="button" type="button" data-setting-action="import">⇩ Import</button>
           <button class="button danger" type="button" data-setting-action="reset">↺ Reset</button>
+          <button class="button pokedex-setting-action" type="button" data-pokedex-setting-action="export">⇧ Export</button>
+          <button class="button pokedex-setting-action" type="button" data-pokedex-setting-action="import">⇩ Import</button>
+          <button class="button danger pokedex-setting-action" type="button" data-pokedex-setting-action="reset">↺ Reset</button>
         </div>
         <input class="sr-only" id="import-file" type="file" accept="application/json,.json">
+        <input class="sr-only" id="pokedex-import-file" type="file" accept="application/json,.json">
       </nav>
     </header>
 
@@ -132,16 +139,11 @@
             <option id="pokedex-filter-missing" value="missing">Missing</option>
             <option id="pokedex-filter-caught" value="caught">Complete</option>
           </select>
-          <button class="button primary" id="pokedex-check-mode" type="button" aria-pressed="false">☑ <span>Check-Modus</span></button>
+          <button class="button primary" id="pokedex-check-mode" type="button" aria-pressed="false"><span class="check-mode-icon" aria-hidden="true">☑</span> <span>Check-Modus starten</span></button>
+          <button class="button pokedex-check-all" id="pokedex-check-all" type="button" hidden>Alle sichtbaren abhaken</button>
           <div class="pokedex-scroll-progress" id="pokedex-scroll-progress" aria-live="polite">
             <strong id="pokedex-current-region"></strong>
             <span id="pokedex-region-progress"></span>
-          </div>
-          <div class="pokedex-save-actions">
-            <button class="button" id="pokedex-export" type="button">⇧ <span class="word">Export</span></button>
-            <button class="button" id="pokedex-import-button" type="button">⇩ <span class="word">Import</span></button>
-            <button class="button danger" id="pokedex-reset" type="button">↺ <span class="word">Reset</span></button>
-            <input class="sr-only" id="pokedex-import-file" type="file" accept="application/json,.json">
           </div>
         </section>
         <p class="pokedex-hint" id="pokedex-hint">Im Check-Modus kannst du Pokémon antippen, um sie abzuhaken.</p>

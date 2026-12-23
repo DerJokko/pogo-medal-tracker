@@ -5,11 +5,14 @@
   const medalTool = document.getElementById("medal-tool");
   const pokedexTool = document.getElementById("pokedex-tool");
   const homeButton = document.getElementById("tool-home-button");
+  const settingsPopover = document.getElementById("settings-popover");
+  const settingsToggle = document.getElementById("settings-toggle");
   const regionsElement = document.getElementById("pokedex-regions");
   const toolbarElement = document.querySelector(".pokedex-toolbar");
   const currentRegionElement = document.getElementById("pokedex-current-region");
   const regionProgressElement = document.getElementById("pokedex-region-progress");
   const checkModeButton = document.getElementById("pokedex-check-mode");
+  const checkAllButton = document.getElementById("pokedex-check-all");
   const searchInput = document.getElementById("pokedex-search");
   const progressFilter = document.getElementById("pokedex-progress-filter");
   const resultsElement = document.getElementById("pokedex-results");
@@ -74,7 +77,9 @@
       regionOverviewTitle: "Pokédex progress by region", regionOverviewDescription: "Registered Pokémon in each region.",
       regionSummaryProgress: "{caught} / {total} registered",
       results: "Showing {shown} of {total} Pokémon", noResults: "No Pokémon found. Try another name or Pokédex number.",
-      caught: "Registered", check: "Check mode", hintOn: "Tap Pokémon to mark or unmark them.",
+      caught: "Registered", checkStart: "Start check mode", checkStop: "Exit check mode",
+      checkAll: "Check all visible", uncheckAll: "Uncheck all visible",
+      hintOn: "Tap Pokémon or use the button to mark all visible Pokémon.",
       hintOff: "Select a Pokémon to view its PokéAPI information.",
       footer: "Species data is bundled from PokéAPI. Sprites load directly from PokéAPI's sprite repository. Progress is saved separately from the Medal Tracker.",
       base: "Base form (no previous evolution listed)", evolvesFrom: "Evolves from",
@@ -117,7 +122,9 @@
       regionOverviewTitle: "Pokédex-Fortschritt nach Region", regionOverviewDescription: "Registrierte Pokémon in jeder Region.",
       regionSummaryProgress: "{caught} / {total} registriert",
       results: "{shown} von {total} Pokémon", noResults: "Keine Pokémon gefunden. Versuche einen anderen Namen oder eine andere Pokédex-Nummer.",
-      caught: "Registriert", check: "Check-Modus", hintOn: "Tippe auf Pokémon, um sie abzuhaken oder die Markierung zu entfernen.",
+      caught: "Registriert", checkStart: "Check-Modus starten", checkStop: "Check-Modus beenden",
+      checkAll: "Alle sichtbaren abhaken", uncheckAll: "Alle sichtbaren Haken entfernen",
+      hintOn: "Tippe Pokémon an oder hake alle sichtbaren Pokémon auf einmal ab.",
       hintOff: "Wähle ein Pokémon aus, um seine PokéAPI-Informationen zu sehen.",
       footer: "Die Pokémon-Daten sind lokal von PokéAPI eingebunden. Sprites werden direkt aus dem Sprite-Repository von PokéAPI geladen. Dein Fortschritt wird unabhängig vom Medal Tracker gespeichert.",
       base: "Basisform (keine Vorentwicklung angegeben)", evolvesFrom: "Entwickelt sich aus",
@@ -150,6 +157,7 @@
   };
   let language = localStorage.getItem("pokemon-go-medal-tracker-language") === "de" ? "de" : "en";
   let checkMode = false;
+  let visiblePokemon = pokemon;
   let toastTimer;
 
   function currentStrings() {
@@ -249,6 +257,8 @@
 
   function render() {
     if (!pokemon.length) {
+      visiblePokemon = [];
+      updateCheckAllButton();
       regionsElement.textContent = currentStrings().loadError;
       updateStickyRegion();
       return;
@@ -257,7 +267,7 @@
     const numberQuery = query.replace(/^#/, "");
     const isNumberQuery = /^\d+$/.test(numberQuery);
     const progress = progressFilter.value;
-    const visiblePokemon = pokemon.filter((entry) => {
+    visiblePokemon = pokemon.filter((entry) => {
       const isCaught = Boolean(caught[entry.id]);
       if ((progress === "missing" && isCaught) || (progress === "caught" && !isCaught)) return false;
       if (!query) return true;
@@ -274,6 +284,7 @@
     if (!visiblePokemon.length) {
       regionsElement.innerHTML = `<div class="empty-state">${escaped(currentStrings().noResults)}</div>`;
       updateCount();
+      updateCheckAllButton();
       updateStickyRegion();
       return;
     }
@@ -298,7 +309,15 @@
       </section>`;
     }).join("");
     updateCount();
+    updateCheckAllButton();
     updateStickyRegion();
+  }
+
+  function updateCheckAllButton() {
+    checkAllButton.hidden = !checkMode;
+    checkAllButton.disabled = visiblePokemon.length === 0;
+    const allCaught = visiblePokemon.length > 0 && visiblePokemon.every((entry) => Boolean(caught[entry.id]));
+    checkAllButton.textContent = allCaught ? currentStrings().uncheckAll : currentStrings().checkAll;
   }
 
   function evolutionDescription(entry) {
@@ -415,11 +434,22 @@
   function setCheckMode(enabled) {
     checkMode = enabled;
     checkModeButton.setAttribute("aria-pressed", String(enabled));
-    checkModeButton.querySelector("span").textContent = currentStrings().check;
+    checkModeButton.querySelector(".check-mode-icon").textContent = enabled ? "✕" : "☑";
+    checkModeButton.querySelector("span:last-child").textContent = enabled ? currentStrings().checkStop : currentStrings().checkStart;
     document.getElementById("pokedex-hint").textContent = enabled ? currentStrings().hintOn : currentStrings().hintOff;
+    updateCheckAllButton();
   }
 
   checkModeButton.addEventListener("click", () => setCheckMode(!checkMode));
+  checkAllButton.addEventListener("click", () => {
+    const shouldCheck = !visiblePokemon.every((entry) => Boolean(caught[entry.id]));
+    for (const entry of visiblePokemon) {
+      if (shouldCheck) caught[entry.id] = true;
+      else delete caught[entry.id];
+    }
+    persist();
+    render();
+  });
   searchInput.addEventListener("input", render);
   progressFilter.addEventListener("change", render);
   window.addEventListener("scroll", updateStickyRegion, { passive: true });
@@ -466,6 +496,14 @@
     document.getElementById("pokedex-export").innerHTML = text.exportLabel;
     document.getElementById("pokedex-import-button").innerHTML = text.importLabel;
     document.getElementById("pokedex-reset").innerHTML = text.resetLabel;
+    document.querySelectorAll("[data-pokedex-setting-action]").forEach((button) => {
+      const label = {
+        export: text.exportLabel,
+        import: text.importLabel,
+        reset: text.resetLabel
+      }[button.dataset.pokedexSettingAction];
+      if (label) button.innerHTML = label;
+    });
     setCheckMode(checkMode);
     render();
     if (dialog.open) dialog.close();
@@ -530,6 +568,22 @@
     if (saved) showToast(currentStrings().resetDone);
   });
 
+  settingsPopover.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-pokedex-setting-action]");
+    if (!button) return;
+    const actionIds = {
+      export: "pokedex-export",
+      import: "pokedex-import-button",
+      reset: "pokedex-reset"
+    };
+    const target = document.getElementById(actionIds[button.dataset.pokedexSettingAction]);
+    if (!target) return;
+    target.click();
+    settingsPopover.hidden = true;
+    settingsToggle.setAttribute("aria-expanded", "false");
+    settingsToggle.setAttribute("aria-label", "Open settings");
+  });
+
   function openTool(tool) {
     const isHome = tool === "home";
     const isMedals = tool === "medals";
@@ -540,6 +594,9 @@
     document.body.dataset.tool = tool;
     document.querySelectorAll(".settings-popover [data-setting-action]").forEach((button) => {
       button.hidden = !isMedals;
+    });
+    document.querySelectorAll(".settings-popover [data-pokedex-setting-action]").forEach((button) => {
+      button.hidden = tool !== "pokedex";
     });
     if (isMedals) document.title = language === "de" ? "Medaillentracker — Pokémon GO" : "Medal Tracker — Pokémon GO";
     else if (tool === "pokedex") document.title = currentStrings().title;
