@@ -15,6 +15,7 @@
   const checkAllButton = document.getElementById("pokedex-check-all");
   const searchInput = document.getElementById("pokedex-search");
   const progressFilter = document.getElementById("pokedex-progress-filter");
+  const favoritesFilter = document.getElementById("pokedex-favorites-filter");
   const resultsElement = document.getElementById("pokedex-results");
   const countElement = document.getElementById("pokedex-count");
   const progressOpenButton = document.getElementById("pokedex-progress-open");
@@ -72,6 +73,7 @@
       homeLabel: "Tools", exportLabel: "⇧ Export", importLabel: "⇩ Import", resetLabel: "↺ Reset",
       searchLabel: "Search Pokémon", searchPlaceholder: "Pokémon name or number (e.g. Pikachu or 25)",
       filterLabel: "Filter by progress", filterAll: "All Pokémon", filterMissing: "Missing", filterCaught: "Complete",
+      favoritesLabel: "Favorites", addFavorite: "Add to favorites", removeFavorite: "Remove from favorites",
       regionProgress: "{caught} / {total} caught",
       countLabel: "Registered · by region", countAriaLabel: "View registered Pokémon by region",
       regionOverviewTitle: "Pokédex progress by region", regionOverviewDescription: "Registered Pokémon in each region.",
@@ -102,10 +104,10 @@
       unavailable: "No regional location details are listed here. The category does not specify exact locations or current encounter conditions.",
       availabilityNote: "Regional locations and encounter methods can change with events and game updates.",
       noCondition: "The API does not list an evolution condition.",
-      resetConfirm: "Reset all Pokédex progress? This cannot be undone unless you exported a backup.",
+      resetConfirm: "Reset all Pokédex progress and favorites? This cannot be undone unless you exported a backup.",
       importConfirm: "Import this Pokédex save and replace the progress currently stored in this browser?",
       imported: "Pokédex save imported.", exported: "Pokédex save exported.",
-      resetDone: "Pokédex progress reset.", saveError: "Could not save the Pokédex. Check this browser's storage settings.",
+      resetDone: "Pokédex progress and favorites reset.", saveError: "Could not save the Pokédex. Check this browser's storage settings.",
       invalidFile: "This file is not a valid Pokédex save.", invalidEntries: "The save contains invalid Pokémon entries.",
       loadError: "Could not load the bundled Pokédex data."
     },
@@ -117,6 +119,7 @@
       homeLabel: "Zur Auswahl", exportLabel: "⇧ Exportieren", importLabel: "⇩ Importieren", resetLabel: "↺ Zurücksetzen",
       searchLabel: "Pokémon suchen", searchPlaceholder: "Name oder Nummer (z. B. Pikachu oder 25)",
       filterLabel: "Nach Fortschritt filtern", filterAll: "Alle Pokémon", filterMissing: "Fehlende", filterCaught: "Vollständige",
+      favoritesLabel: "Favoriten", addFavorite: "Zu Favoriten hinzufügen", removeFavorite: "Aus Favoriten entfernen",
       regionProgress: "{caught} / {total} gefangen",
       countLabel: "Registriert · nach Region", countAriaLabel: "Registrierte Pokémon nach Region anzeigen",
       regionOverviewTitle: "Pokédex-Fortschritt nach Region", regionOverviewDescription: "Registrierte Pokémon in jeder Region.",
@@ -147,10 +150,10 @@
       unavailable: "Hier sind keine regionalen Fundorte hinterlegt. Die Kategorie nennt keine genauen Orte oder aktuellen Begegnungsbedingungen.",
       availabilityNote: "Regionale Fundorte und Begegnungsarten können sich durch Events und Spielupdates ändern.",
       noCondition: "Die API führt keine Entwicklungsbedingung auf.",
-      resetConfirm: "Den gesamten Pokédex-Fortschritt zurücksetzen? Ohne exportierte Sicherung kann dies nicht rückgängig gemacht werden.",
+      resetConfirm: "Den gesamten Pokédex-Fortschritt und alle Favoriten zurücksetzen? Ohne exportierte Sicherung kann dies nicht rückgängig gemacht werden.",
       importConfirm: "Diesen Pokédex-Spielstand importieren und den aktuell gespeicherten Fortschritt ersetzen?",
       imported: "Pokédex-Spielstand importiert.", exported: "Pokédex-Spielstand exportiert.",
-      resetDone: "Pokédex-Fortschritt zurückgesetzt.", saveError: "Pokédex konnte nicht gespeichert werden. Prüfe die Speichereinstellungen des Browsers.",
+      resetDone: "Pokédex-Fortschritt und Favoriten zurückgesetzt.", saveError: "Pokédex konnte nicht gespeichert werden. Prüfe die Speichereinstellungen des Browsers.",
       invalidFile: "Diese Datei ist kein gültiger Pokédex-Spielstand.", invalidEntries: "Der Spielstand enthält ungültige Pokémon-Einträge.",
       loadError: "Die lokal eingebundenen Pokédex-Daten konnten nicht geladen werden."
     }
@@ -181,11 +184,23 @@
     }
   }
 
+  function readFavorites() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      if (!saved || typeof saved !== "object" || !saved.favorites || typeof saved.favorites !== "object" || Array.isArray(saved.favorites)) return {};
+      return Object.fromEntries(Object.entries(saved.favorites).filter(([id, value]) => /^\d+$/.test(id) && value === true));
+    } catch (error) {
+      console.error("Could not read saved Pokédex favorites.", error);
+      return {};
+    }
+  }
+
   const caught = readCaught();
+  const favorites = readFavorites();
 
   function persist() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ version: 1, caught }));
+      localStorage.setItem(storageKey, JSON.stringify({ version: 1, caught, favorites }));
       return true;
     } catch (error) {
       console.error("Could not save Pokédex progress to this browser.", error);
@@ -267,9 +282,10 @@
     const numberQuery = query.replace(/^#/, "");
     const isNumberQuery = /^\d+$/.test(numberQuery);
     const progress = progressFilter.value;
+    const onlyFavorites = favoritesFilter.checked;
     visiblePokemon = pokemon.filter((entry) => {
       const isCaught = Boolean(caught[entry.id]);
-      if ((progress === "missing" && isCaught) || (progress === "caught" && !isCaught)) return false;
+      if ((progress === "missing" && isCaught) || (progress === "caught" && !isCaught) || (onlyFavorites && !favorites[entry.id])) return false;
       if (!query) return true;
       if (isNumberQuery) return entry.id === Number(numberQuery);
       const regionalNames = (locationNotes[String(entry.id)] || [])
@@ -299,9 +315,11 @@
         <div class="pokedex-region-heading"><h2 id="region-${regionOrder}">${escaped(regionName)}</h2><span>${entries.length} Pokémon</span></div>
         <div class="pokedex-grid">${entries.map((entry) => {
           const isCaught = Boolean(caught[entry.id]);
+          const isFavorite = Boolean(favorites[entry.id]);
           const name = language === "de" ? entry.nameDe || entry.name : entry.name;
-          return `<button class="pokemon-card${isCaught ? " is-caught" : ""}" type="button" data-pokemon-id="${entry.id}" aria-pressed="${isCaught}" aria-label="#${String(entry.id).padStart(4, "0")} ${escaped(name)}${isCaught ? " — " + escaped(currentStrings().caught) : ""}">
+          return `<button class="pokemon-card${isCaught ? " is-caught" : ""}${isFavorite ? " is-favorite" : ""}" type="button" data-pokemon-id="${entry.id}" aria-pressed="${isCaught}" aria-label="#${String(entry.id).padStart(4, "0")} ${escaped(name)}${isCaught ? " — " + escaped(currentStrings().caught) : ""}">
             <span class="pokemon-number">#${String(entry.id).padStart(4, "0")}</span>
+            ${isFavorite ? '<span class="pokemon-favorite-indicator" aria-hidden="true">★</span>' : ""}
             <img class="pokemon-sprite" src="${escaped(entry.sprite)}" alt="" width="112" height="112" loading="lazy" decoding="async">
             <span class="pokemon-name">${escaped(name)}</span>
           </button>`;
@@ -399,6 +417,8 @@
   function showPokemon(entry) {
     const text = currentStrings();
     const name = language === "de" ? entry.nameDe || entry.name : entry.name;
+    const isFavorite = Boolean(favorites[entry.id]);
+    const favoriteAction = isFavorite ? text.removeFavorite : text.addFavorite;
     const parent = entry.evolvesFrom
       ? (language === "de" ? entry.evolvesFromDe || entry.evolvesFrom : entry.evolvesFrom)
       : "";
@@ -408,6 +428,7 @@
     dialogContent.innerHTML = `<div class="pokemon-info-head">
       <img src="${escaped(entry.sprite)}" alt="" width="108" height="108">
       <div><h2 id="pokemon-dialog-title">${escaped(name)}</h2><p>#${String(entry.id).padStart(4, "0")} · ${escaped(regionNames[language][entry.regionOrder] || "")}</p></div>
+      <button class="pokemon-favorite-toggle${isFavorite ? " is-favorite" : ""}" type="button" data-pokemon-id="${entry.id}" aria-pressed="${isFavorite}" aria-label="${escaped(favoriteAction)} ${escaped(name)}" title="${escaped(favoriteAction)} ${escaped(name)}">${isFavorite ? "★" : "☆"}</button>
     </div>
     <section class="pokemon-info-section"><h3>${escaped(text.evolution)}</h3><p>${parent ? `${escaped(text.evolvesFrom)} ${escaped(parent)}.<br>${escaped(evolutionDescription(entry))}` : escaped(text.base)}</p></section>
     <section class="pokemon-info-section"><h3>${escaped(text.habitat)}</h3><p>${escaped(habitat || text.noHabitat)}</p></section>
@@ -415,6 +436,25 @@
     <section class="pokemon-info-section"><h3>${escaped(text.capture)}</h3>${availabilityDetails(entry, name)}</section>`;
     dialog.showModal();
   }
+
+  dialogContent.addEventListener("click", (event) => {
+    const button = event.target.closest(".pokemon-favorite-toggle");
+    if (!button) return;
+    const entry = pokemon.find((item) => item.id === Number(button.dataset.pokemonId));
+    if (!entry) return;
+    if (favorites[entry.id]) delete favorites[entry.id];
+    else favorites[entry.id] = true;
+    persist();
+    const isFavorite = Boolean(favorites[entry.id]);
+    const name = language === "de" ? entry.nameDe || entry.name : entry.name;
+    const favoriteAction = isFavorite ? currentStrings().removeFavorite : currentStrings().addFavorite;
+    button.classList.toggle("is-favorite", isFavorite);
+    button.setAttribute("aria-pressed", String(isFavorite));
+    button.setAttribute("aria-label", `${favoriteAction} ${name}`);
+    button.title = `${favoriteAction} ${name}`;
+    button.textContent = isFavorite ? "★" : "☆";
+    render();
+  });
 
   regionsElement.addEventListener("click", (event) => {
     const card = event.target.closest(".pokemon-card");
@@ -434,7 +474,7 @@
   function setCheckMode(enabled) {
     checkMode = enabled;
     checkModeButton.setAttribute("aria-pressed", String(enabled));
-    checkModeButton.querySelector(".check-mode-icon").textContent = enabled ? "✕" : "☑";
+    checkModeButton.querySelector(".check-mode-icon").textContent = enabled ? "🔓" : "🔒";
     checkModeButton.querySelector("span:last-child").textContent = enabled ? currentStrings().checkStop : currentStrings().checkStart;
     document.getElementById("pokedex-hint").textContent = enabled ? currentStrings().hintOn : currentStrings().hintOff;
     updateCheckAllButton();
@@ -452,6 +492,7 @@
   });
   searchInput.addEventListener("input", render);
   progressFilter.addEventListener("change", render);
+  favoritesFilter.addEventListener("change", render);
   window.addEventListener("scroll", updateStickyRegion, { passive: true });
   window.addEventListener("resize", updateStickyRegion, { passive: true });
   progressOpenButton.addEventListener("click", () => {
@@ -493,6 +534,7 @@
     document.getElementById("pokedex-filter-all").textContent = text.filterAll;
     document.getElementById("pokedex-filter-missing").textContent = text.filterMissing;
     document.getElementById("pokedex-filter-caught").textContent = text.filterCaught;
+    document.getElementById("pokedex-favorites-label").textContent = `★ ${text.favoritesLabel}`;
     document.getElementById("pokedex-export").innerHTML = text.exportLabel;
     document.getElementById("pokedex-import-button").innerHTML = text.importLabel;
     document.getElementById("pokedex-reset").innerHTML = text.resetLabel;
@@ -516,7 +558,8 @@
       app: "pokemon-go-pokedex",
       version: 1,
       exportedAt: new Date().toISOString(),
-      caught
+      caught,
+      favorites
     };
     const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(file);
@@ -540,15 +583,25 @@
       if (!imported || imported.app !== "pokemon-go-pokedex" || imported.version !== 1 || !imported.caught || typeof imported.caught !== "object" || Array.isArray(imported.caught)) {
         throw new Error(currentStrings().invalidFile);
       }
-      const validIds = new Set(pokemon.map((entry) => String(entry.id)));
-      const next = {};
-      for (const [id, value] of Object.entries(imported.caught)) {
-        if (!validIds.has(id) || value !== true) throw new Error(currentStrings().invalidEntries);
-        next[id] = true;
+      if (imported.favorites !== undefined && (!imported.favorites || typeof imported.favorites !== "object" || Array.isArray(imported.favorites))) {
+        throw new Error(currentStrings().invalidEntries);
       }
+      const validIds = new Set(pokemon.map((entry) => String(entry.id)));
+      const validateEntries = (entries) => {
+        const next = {};
+        for (const [id, value] of Object.entries(entries)) {
+          if (!validIds.has(id) || value !== true) throw new Error(currentStrings().invalidEntries);
+          next[id] = true;
+        }
+        return next;
+      };
+      const nextCaught = validateEntries(imported.caught);
+      const nextFavorites = imported.favorites ? validateEntries(imported.favorites) : {};
       if (!window.confirm(currentStrings().importConfirm)) return;
       for (const id of Object.keys(caught)) delete caught[id];
-      Object.assign(caught, next);
+      for (const id of Object.keys(favorites)) delete favorites[id];
+      Object.assign(caught, nextCaught);
+      Object.assign(favorites, nextFavorites);
       const saved = persist();
       render();
       if (saved) showToast(currentStrings().imported);
@@ -563,6 +616,7 @@
   document.getElementById("pokedex-reset").addEventListener("click", () => {
     if (!window.confirm(currentStrings().resetConfirm)) return;
     for (const id of Object.keys(caught)) delete caught[id];
+    for (const id of Object.keys(favorites)) delete favorites[id];
     const saved = persist();
     render();
     if (saved) showToast(currentStrings().resetDone);

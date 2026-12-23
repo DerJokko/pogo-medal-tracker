@@ -103,7 +103,7 @@
     .button.primary { border-color: var(--green); background: var(--green); color: #17200f; font-weight: 750; }
     .button.primary:hover { background: #c8ff82; }
     .button.danger:hover { border-color: #e48c82; color: #ffb7ae; }
-    .button:focus-visible, input:focus-visible, select:focus-visible, .favorite:focus-visible, .slider-lock:focus-visible {
+    .button:focus-visible, input:focus-visible, select:focus-visible, .favorite:focus-visible, .slider-lock:focus-visible, .pokemon-favorite-toggle:focus-visible {
       outline: 2px solid var(--green);
       outline-offset: 3px;
     }
@@ -426,6 +426,7 @@
     .pokedex-region-heading span { color: var(--muted); font-size: 12px; }
     .pokedex-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
     .pokemon-card {
+      position: relative;
       min-width: 0;
       display: flex;
       flex-direction: column;
@@ -446,6 +447,8 @@
     .pokemon-card.is-caught .pokemon-sprite { filter: none; }
     .pokemon-name { max-width: 100%; overflow: hidden; font-size: clamp(10px, 1.2vw, 13px); font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
     .pokemon-card.is-caught { border-color: #83a96b; }
+    .pokemon-card.is-favorite { box-shadow: inset 0 0 0 1px rgb(211 172 70 / 45%); }
+    .pokemon-favorite-indicator { position: absolute; top: 5px; right: 7px; color: #9b7113; font-size: 14px; line-height: 1; }
     .pokedex-check-mode[aria-pressed="true"] { border-color: #ff817d; background: #ef5350; color: #fff; }
     .pokedex-check-all { white-space: nowrap; }
     .pokemon-dialog { position: relative; width: min(520px, calc(100vw - 28px)); max-height: min(85vh, 760px); padding: 26px; overflow-y: auto; border: 1px solid #d6c8a4; border-radius: 18px; background: #f7f1df; color: #29313a; box-shadow: 0 24px 80px rgb(0 0 0 / 55%); }
@@ -463,6 +466,8 @@
     .pokemon-info-head img { width: 108px; height: 108px; object-fit: contain; }
     .pokemon-info-head h2 { margin: 0; font-size: 24px; }
     .pokemon-info-head p { margin: 3px 0 0; color: #69717a; font-size: 13px; }
+    .pokemon-favorite-toggle { flex: 0 0 38px; width: 38px; height: 38px; margin-left: auto; border: 1px solid #c8b98f; border-radius: 10px; background: #eee6d1; color: #69717a; cursor: pointer; font-size: 23px; line-height: 1; }
+    .pokemon-favorite-toggle.is-favorite { border-color: #d3ac46; background: #f0e2b7; color: #9b7113; }
     .pokemon-info-section { margin-top: 18px; }
     .pokemon-info-section h3 { margin: 0 0 4px; color: #c63d3a; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
     .pokemon-info-section p { margin: 0; font-size: 14px; }

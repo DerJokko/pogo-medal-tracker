@@ -139,7 +139,11 @@
             <option id="pokedex-filter-missing" value="missing">Missing</option>
             <option id="pokedex-filter-caught" value="caught">Complete</option>
           </select>
-          <button class="button primary" id="pokedex-check-mode" type="button" aria-pressed="false"><span class="check-mode-icon" aria-hidden="true">☑</span> <span>Check-Modus starten</span></button>
+          <label class="toggle pokedex-favorites-toggle">
+            <input id="pokedex-favorites-filter" type="checkbox">
+            <span id="pokedex-favorites-label">★ Favorites</span>
+          </label>
+          <button class="button primary" id="pokedex-check-mode" type="button" aria-pressed="false"><span class="check-mode-icon" aria-hidden="true">🔒</span> <span>Check-Modus starten</span></button>
           <button class="button pokedex-check-all" id="pokedex-check-all" type="button" hidden>Alle sichtbaren abhaken</button>
           <div class="pokedex-scroll-progress" id="pokedex-scroll-progress" aria-live="polite">
             <strong id="pokedex-current-region"></strong>
