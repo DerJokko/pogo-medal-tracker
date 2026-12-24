@@ -29,6 +29,32 @@
   const toast = document.getElementById("pokedex-toast");
   const storageKey = "pokemon-go-pokedex-v1";
   const pokemon = window.POKEDEX_DATA || [];
+  const pokemonByName = new Map(pokemon.map((entry) => [entry.name, entry]));
+  const pokemonById = new Map(pokemon.map((entry) => [entry.id, entry]));
+  const evolutionFamilyById = new Map();
+  const evolutionNeighbors = new Map(pokemon.map((entry) => [entry.id, new Set()]));
+  for (const entry of pokemon) {
+    const parent = pokemonByName.get(entry.evolvesFrom);
+    if (!parent) continue;
+    evolutionNeighbors.get(entry.id).add(parent.id);
+    evolutionNeighbors.get(parent.id).add(entry.id);
+  }
+  for (const entry of pokemon) {
+    const family = new Set([entry.id]);
+    const pending = [entry.id];
+    while (pending.length) {
+      const currentId = pending.pop();
+      for (const neighborId of evolutionNeighbors.get(currentId) || []) {
+        if (family.has(neighborId)) continue;
+        family.add(neighborId);
+        pending.push(neighborId);
+      }
+    }
+    evolutionFamilyById.set(entry.id, [...family]
+      .map((id) => pokemonById.get(id))
+      .filter(Boolean)
+      .sort((left, right) => left.id - right.id));
+  }
   const spawnTypes = window.POKEMON_GO_SPAWN_TYPES || {};
   const locationNotes = window.POKEMON_GO_LOCATION_NOTES || {};
   const wildSpeciesData = window.POKEMON_GO_WILD_SPECIES;
@@ -91,6 +117,8 @@
       footer: "Species data is bundled from PokéAPI. Sprites load directly from PokéAPI's sprite repository. Progress is saved separately from the Medal Tracker.",
       base: "Base form (no previous evolution listed)", evolvesFrom: "Evolves from",
       evolution: "Evolution", habitat: "PokéAPI habitat", classification: "Classification",
+      evolutionFamily: "Evolution family", familyProgress: "{caught} / {total} registered",
+      familyRegistered: "Registered", familyMissing: "Not registered",
       capture: "Pokémon GO availability", noHabitat: "No habitat listed",
       spawnType: "Spawn type",
       spawnLegendary: "Legendary (spawn-type overview)",
@@ -140,6 +168,8 @@
       footer: "Die Pokémon-Daten sind lokal von PokéAPI eingebunden. Sprites werden direkt aus dem Sprite-Repository von PokéAPI geladen. Dein Fortschritt wird unabhängig vom Medal Tracker gespeichert.",
       base: "Basisform (keine Vorentwicklung angegeben)", evolvesFrom: "Entwickelt sich aus",
       evolution: "Entwicklung", habitat: "PokéAPI-Lebensraum", classification: "Klassifikation",
+      evolutionFamily: "Entwicklungsfamilie", familyProgress: "{caught} / {total} freigeschaltet",
+      familyRegistered: "Freigeschaltet", familyMissing: "Noch nicht freigeschaltet",
       capture: "Verfügbarkeit in Pokémon GO", noHabitat: "Kein Lebensraum angegeben",
       spawnType: "Spawn-Typ",
       spawnLegendary: "Legendär (Spawn-Typ-Übersicht)",
@@ -422,6 +452,28 @@
     return `${spawnTypeInfo}${status}<div class="pokemon-location-list">${entries}</div><p class="pokemon-info-note">${escaped(text.availabilityNote)}</p><p class="pokemon-info-note">${escaped(text.wildSnapshot)}</p>`;
   }
 
+  function evolutionFamilyMarkup(entry) {
+    const text = currentStrings();
+    const family = evolutionFamilyById.get(entry.id) || [entry];
+    const registeredCount = family.filter((member) => Boolean(caught[member.id])).length;
+    const formatNumber = (value) => new Intl.NumberFormat(language === "de" ? "de-DE" : "en-US").format(value);
+    const members = family.map((member) => {
+      const name = language === "de" ? member.nameDe || member.name : member.name;
+      const isCaught = Boolean(caught[member.id]);
+      return `<div class="pokemon-evolution-member${isCaught ? " is-registered" : ""}${member.id === entry.id ? " is-current" : ""}"${member.id === entry.id ? ' aria-current="true"' : ""}>
+        <img src="${escaped(member.sprite)}" alt="" width="56" height="56" loading="lazy">
+        <strong>${escaped(name)}</strong>
+        <span>#${String(member.id).padStart(4, "0")}</span>
+        <span class="pokemon-evolution-status">${escaped(isCaught ? text.familyRegistered : text.familyMissing)}</span>
+      </div>`;
+    }).join("");
+    const progress = text.familyProgress
+      .replace("{caught}", formatNumber(registeredCount))
+      .replace("{total}", formatNumber(family.length));
+    return `<div class="pokemon-evolution-family-heading"><h4>${escaped(text.evolutionFamily)}</h4><span>${escaped(progress)}</span></div>
+      <div class="pokemon-evolution-family">${members}</div>`;
+  }
+
   function showPokemon(entry) {
     const text = currentStrings();
     const name = language === "de" ? entry.nameDe || entry.name : entry.name;
@@ -438,7 +490,7 @@
       <div><h2 id="pokemon-dialog-title">${escaped(name)}</h2><p>#${String(entry.id).padStart(4, "0")} · ${escaped(regionNames[language][entry.regionOrder] || "")}</p></div>
       <button class="pokemon-favorite-toggle${isFavorite ? " is-favorite" : ""}" type="button" data-pokemon-id="${entry.id}" aria-pressed="${isFavorite}" aria-label="${escaped(favoriteAction)} ${escaped(name)}" title="${escaped(favoriteAction)} ${escaped(name)}">${isFavorite ? "★" : "☆"}</button>
     </div>
-    <section class="pokemon-info-section"><h3>${escaped(text.evolution)}</h3><p>${parent ? `${escaped(text.evolvesFrom)} ${escaped(parent)}.<br>${escaped(evolutionDescription(entry))}` : escaped(text.base)}</p></section>
+    <section class="pokemon-info-section"><h3>${escaped(text.evolution)}</h3><p>${parent ? `${escaped(text.evolvesFrom)} ${escaped(parent)}.<br>${escaped(evolutionDescription(entry))}` : escaped(text.base)}</p>${evolutionFamilyMarkup(entry)}</section>
     <section class="pokemon-info-section"><h3>${escaped(text.habitat)}</h3><p>${escaped(habitat || text.noHabitat)}</p></section>
     <section class="pokemon-info-section"><h3>${escaped(text.classification)}</h3><p>${escaped(classification)}</p></section>
     <section class="pokemon-info-section"><h3>${escaped(text.capture)}</h3>${availabilityDetails(entry, name)}</section>`;
