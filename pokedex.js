@@ -17,7 +17,8 @@
   const checkModeButton = document.getElementById("pokedex-check-mode");
   const checkAllButton = document.getElementById("pokedex-check-all");
   const searchInput = document.getElementById("pokedex-search");
-  const progressFilter = document.getElementById("pokedex-progress-filter");
+  const progressFilterMenu = document.getElementById("pokedex-filter-menu");
+  const progressFilterCurrent = document.getElementById("pokedex-filter-current");
   const favoritesFilter = document.getElementById("pokedex-favorites-filter");
   const resultsElement = document.getElementById("pokedex-results");
   const countElement = document.getElementById("pokedex-count");
@@ -100,6 +101,7 @@
       homeSubtitle: "Your collections stay saved locally on this device.",
       medalDescription: "Track your Pokémon GO medal progress", pokedexDescription: "Browse Pokémon by region and check them off",
       homeLabel: "Tools", exportLabel: "⇧ Export", importLabel: "⇩ Import", resetLabel: "↺ Reset",
+      filterMenuLabel: "Filters",
       searchLabel: "Search Pokémon", searchPlaceholder: "Pokémon name or number (e.g. Pikachu or 25)",
       filterLabel: "Filter by progress", filterAll: "All Pokémon", filterMissing: "Missing", filterCaught: "Complete",
       favoritesLabel: "Favorites", addFavorite: "Add to favorites", removeFavorite: "Remove from favorites",
@@ -114,11 +116,12 @@
       uncheckAllConfirm: "Remove caught status from all visible Pokémon?",
       hintOn: "Tap Pokémon or use the button to mark all visible Pokémon.",
       hintOff: "Select a Pokémon to view its PokéAPI information.",
-      footer: "Species data is bundled from PokéAPI. Sprites load directly from PokéAPI's sprite repository. Progress is saved separately from the Medal Tracker.",
       base: "Base form (no previous evolution listed)", evolvesFrom: "Evolves from",
       evolution: "Evolution", habitat: "PokéAPI habitat", classification: "Classification",
       evolutionFamily: "Evolution family", familyProgress: "{caught} / {total} registered",
       familyRegistered: "Registered", familyMissing: "Not registered",
+      markRegistered: "Mark as registered", removeRegistered: "Remove registered status",
+      viewPokemon: "View information for",
       capture: "Pokémon GO availability", noHabitat: "No habitat listed",
       spawnType: "Spawn type",
       spawnLegendary: "Legendary (spawn-type overview)",
@@ -133,8 +136,6 @@
       wildNotListed: "Not listed in that category; this does not prove the Pokémon cannot appear in the wild.",
       wildRegionalNote: "Regional wild availability is noted below, although this species is not in the linked category.",
       wildSnapshotUnavailable: "The bundled wild-availability category could not be loaded.",
-      wildSnapshot: "This wiki category is a snapshot and does not guarantee a current wild spawn.",
-      unavailable: "No regional location details are listed here. The category does not specify exact locations or current encounter conditions.",
       availabilityNote: "Regional locations and encounter methods can change with events and game updates.",
       noCondition: "The API does not list an evolution condition.",
       resetConfirm: "Reset all Pokédex progress and favorites? This cannot be undone unless you exported a backup.",
@@ -151,6 +152,7 @@
       homeSubtitle: "Deine Sammlungen bleiben lokal auf diesem Gerät gespeichert.",
       medalDescription: "Verfolge deinen Fortschritt bei Pokémon-GO-Medaillen", pokedexDescription: "Pokémon nach Region entdecken und abhaken",
       homeLabel: "Zur Auswahl", exportLabel: "⇧ Exportieren", importLabel: "⇩ Importieren", resetLabel: "↺ Zurücksetzen",
+      filterMenuLabel: "Filter",
       searchLabel: "Pokémon suchen", searchPlaceholder: "Name oder Nummer (z. B. Pikachu oder 25)",
       filterLabel: "Nach Fortschritt filtern", filterAll: "Alle Pokémon", filterMissing: "Fehlende", filterCaught: "Vollständige",
       favoritesLabel: "Favoriten", addFavorite: "Zu Favoriten hinzufügen", removeFavorite: "Aus Favoriten entfernen",
@@ -165,11 +167,12 @@
       uncheckAllConfirm: "Den Gefangen-Status aller sichtbaren Pokémon entfernen?",
       hintOn: "Tippe Pokémon an oder hake alle sichtbaren Pokémon auf einmal ab.",
       hintOff: "Wähle ein Pokémon aus, um seine PokéAPI-Informationen zu sehen.",
-      footer: "Die Pokémon-Daten sind lokal von PokéAPI eingebunden. Sprites werden direkt aus dem Sprite-Repository von PokéAPI geladen. Dein Fortschritt wird unabhängig vom Medal Tracker gespeichert.",
       base: "Basisform (keine Vorentwicklung angegeben)", evolvesFrom: "Entwickelt sich aus",
       evolution: "Entwicklung", habitat: "PokéAPI-Lebensraum", classification: "Klassifikation",
       evolutionFamily: "Entwicklungsfamilie", familyProgress: "{caught} / {total} freigeschaltet",
       familyRegistered: "Freigeschaltet", familyMissing: "Noch nicht freigeschaltet",
+      markRegistered: "Als freigeschaltet markieren", removeRegistered: "Freischaltung entfernen",
+      viewPokemon: "Informationen anzeigen für",
       capture: "Verfügbarkeit in Pokémon GO", noHabitat: "Kein Lebensraum angegeben",
       spawnType: "Spawn-Typ",
       spawnLegendary: "Legendär (Spawn-Typ-Übersicht)",
@@ -184,8 +187,6 @@
       wildNotListed: "Nicht in dieser Kategorie aufgeführt; das beweist nicht, dass das Pokémon nie wild erscheint.",
       wildRegionalNote: "Eine regionale Wildverfügbarkeit ist unten angegeben, obwohl die Art nicht in der verlinkten Kategorie steht.",
       wildSnapshotUnavailable: "Die lokal eingebundene Wild-Kategorie konnte nicht geladen werden.",
-      wildSnapshot: "Diese Wiki-Kategorie ist eine Momentaufnahme und garantiert kein aktuelles wildes Erscheinen.",
-      unavailable: "Hier sind keine regionalen Fundorte hinterlegt. Die Kategorie nennt keine genauen Orte oder aktuellen Begegnungsbedingungen.",
       availabilityNote: "Regionale Fundorte und Begegnungsarten können sich durch Events und Spielupdates ändern.",
       noCondition: "Die API führt keine Entwicklungsbedingung auf.",
       resetConfirm: "Den gesamten Pokédex-Fortschritt und alle Favoriten zurücksetzen? Ohne exportierte Sicherung kann dies nicht rückgängig gemacht werden.",
@@ -316,7 +317,8 @@
     const query = searchInput.value.trim().toLocaleLowerCase();
     const numberQuery = query.replace(/^#/, "");
     const isNumberQuery = /^\d+$/.test(numberQuery);
-    const progress = progressFilter.value;
+    const selectedProgress = progressFilterMenu.querySelector('input[name="pokedex-progress-filter"]:checked');
+    const progress = selectedProgress ? selectedProgress.value : "all";
     const onlyFavorites = favoritesFilter.checked;
     visiblePokemon = pokemon.filter((entry) => {
       const isCaught = Boolean(caught[entry.id]);
@@ -434,7 +436,7 @@
     const sourceLink = `<a href="https://pokemongo.fandom.com/wiki/Category:Pok%C3%A9mon_available_in_wild" target="_blank" rel="noopener noreferrer">${escaped(text.wildCategory)}</a>`;
     const status = `<div class="pokemon-wild-status"><strong>${sourceLink}</strong><p>${escaped(wildStatus)}</p></div>`;
     if (!records.length) {
-      return `${spawnTypeInfo}${status}<p class="pokemon-info-note">${escaped(text.unavailable)}</p><p class="pokemon-info-note">${escaped(text.wildSnapshot)}</p>`;
+      return `${spawnTypeInfo}${status}`;
     }
     const entries = records.map((record) => {
       const label = record.form || name;
@@ -449,7 +451,7 @@
         ${method ? `<span>${escaped(method)}</span>` : ""}
       </div>`;
     }).join("");
-    return `${spawnTypeInfo}${status}<div class="pokemon-location-list">${entries}</div><p class="pokemon-info-note">${escaped(text.availabilityNote)}</p><p class="pokemon-info-note">${escaped(text.wildSnapshot)}</p>`;
+    return `${spawnTypeInfo}${status}<div class="pokemon-location-list">${entries}</div><p class="pokemon-info-note">${escaped(text.availabilityNote)}</p>`;
   }
 
   function evolutionFamilyMarkup(entry) {
@@ -460,12 +462,13 @@
     const members = family.map((member) => {
       const name = language === "de" ? member.nameDe || member.name : member.name;
       const isCaught = Boolean(caught[member.id]);
-      return `<div class="pokemon-evolution-member${isCaught ? " is-registered" : ""}${member.id === entry.id ? " is-current" : ""}"${member.id === entry.id ? ' aria-current="true"' : ""}>
+      const isCurrent = member.id === entry.id;
+      return `<button class="pokemon-evolution-member${isCaught ? " is-registered" : ""}${isCurrent ? " is-current" : ""}" type="button" data-pokemon-id="${member.id}"${isCurrent ? ' aria-current="true"' : ""} aria-label="${escaped(text.viewPokemon)} ${escaped(name)}">
         <img src="${escaped(member.sprite)}" alt="" width="56" height="56" loading="lazy">
         <strong>${escaped(name)}</strong>
         <span>#${String(member.id).padStart(4, "0")}</span>
         <span class="pokemon-evolution-status">${escaped(isCaught ? text.familyRegistered : text.familyMissing)}</span>
-      </div>`;
+      </button>`;
     }).join("");
     const progress = text.familyProgress
       .replace("{caught}", formatNumber(registeredCount))
@@ -488,20 +491,34 @@
     dialogContent.innerHTML = `<div class="pokemon-info-head">
       <img src="${escaped(entry.sprite)}" alt="" width="108" height="108">
       <div><h2 id="pokemon-dialog-title">${escaped(name)}</h2><p>#${String(entry.id).padStart(4, "0")} · ${escaped(regionNames[language][entry.regionOrder] || "")}</p></div>
+      <button class="pokemon-registration-toggle${caught[entry.id] ? " is-registered" : ""}" type="button" data-pokemon-id="${entry.id}" aria-pressed="${Boolean(caught[entry.id])}" aria-label="${escaped(caught[entry.id] ? text.removeRegistered : text.markRegistered)} ${escaped(name)}" title="${escaped(caught[entry.id] ? text.removeRegistered : text.markRegistered)}">${caught[entry.id] ? "✓" : "○"}</button>
       <button class="pokemon-favorite-toggle${isFavorite ? " is-favorite" : ""}" type="button" data-pokemon-id="${entry.id}" aria-pressed="${isFavorite}" aria-label="${escaped(favoriteAction)} ${escaped(name)}" title="${escaped(favoriteAction)} ${escaped(name)}">${isFavorite ? "★" : "☆"}</button>
     </div>
     <section class="pokemon-info-section"><h3>${escaped(text.evolution)}</h3><p>${parent ? `${escaped(text.evolvesFrom)} ${escaped(parent)}.<br>${escaped(evolutionDescription(entry))}` : escaped(text.base)}</p>${evolutionFamilyMarkup(entry)}</section>
     <section class="pokemon-info-section"><h3>${escaped(text.habitat)}</h3><p>${escaped(habitat || text.noHabitat)}</p></section>
     <section class="pokemon-info-section"><h3>${escaped(text.classification)}</h3><p>${escaped(classification)}</p></section>
     <section class="pokemon-info-section"><h3>${escaped(text.capture)}</h3>${availabilityDetails(entry, name)}</section>`;
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   }
 
   dialogContent.addEventListener("click", (event) => {
-    const button = event.target.closest(".pokemon-favorite-toggle");
+    const button = event.target.closest("button[data-pokemon-id]");
     if (!button) return;
     const entry = pokemon.find((item) => item.id === Number(button.dataset.pokemonId));
     if (!entry) return;
+    if (button.classList.contains("pokemon-evolution-member")) {
+      showPokemon(entry);
+      return;
+    }
+    if (button.classList.contains("pokemon-registration-toggle")) {
+      if (caught[entry.id]) delete caught[entry.id];
+      else caught[entry.id] = true;
+      persist();
+      render();
+      showPokemon(entry);
+      return;
+    }
+    if (!button.classList.contains("pokemon-favorite-toggle")) return;
     if (favorites[entry.id]) delete favorites[entry.id];
     else favorites[entry.id] = true;
     persist();
@@ -553,8 +570,15 @@
     render();
   });
   searchInput.addEventListener("input", render);
-  progressFilter.addEventListener("change", render);
-  favoritesFilter.addEventListener("change", render);
+  progressFilterMenu.addEventListener("change", (event) => {
+    if (event.target.name === "pokedex-progress-filter") {
+      const selectedProgress = progressFilterMenu.querySelector('input[name="pokedex-progress-filter"]:checked');
+      const selectedLabel = selectedProgress && selectedProgress.nextElementSibling;
+      if (selectedLabel) progressFilterCurrent.textContent = selectedLabel.textContent;
+    }
+    document.getElementById("pokedex-filter-favorites-indicator").hidden = !favoritesFilter.checked;
+    render();
+  });
   window.addEventListener("resize", updateStickyRegion, { passive: true });
   function initializeRegionsFrame() {
     const frameDocument = regionsFrame.contentDocument;
@@ -610,6 +634,7 @@
     document.getElementById("medal-tool-description").textContent = text.medalDescription;
     document.getElementById("pokedex-tool-description").textContent = text.pokedexDescription;
     document.getElementById("tool-home-label").textContent = text.homeLabel;
+    document.getElementById("pokedex-filter-trigger").setAttribute("aria-label", text.filterMenuLabel);
     document.getElementById("pokedex-eyebrow").textContent = text.eyebrow;
     document.getElementById("pokedex-title").textContent = text.pageTitle;
     document.getElementById("pokedex-subtitle").textContent = text.subtitle;
@@ -617,13 +642,15 @@
     progressOpenButton.setAttribute("aria-label", text.countAriaLabel);
     document.getElementById("pokedex-progress-title").textContent = text.regionOverviewTitle;
     document.getElementById("pokedex-progress-description").textContent = text.regionOverviewDescription;
-    document.getElementById("pokedex-footer").textContent = text.footer;
     document.getElementById("pokedex-search-label").textContent = text.searchLabel;
     searchInput.placeholder = text.searchPlaceholder;
     document.getElementById("pokedex-progress-filter-label").textContent = text.filterLabel;
-    document.getElementById("pokedex-filter-all").textContent = text.filterAll;
-    document.getElementById("pokedex-filter-missing").textContent = text.filterMissing;
-    document.getElementById("pokedex-filter-caught").textContent = text.filterCaught;
+    document.querySelector("#pokedex-filter-all + span").textContent = text.filterAll;
+    document.querySelector("#pokedex-filter-missing + span").textContent = text.filterMissing;
+    document.querySelector("#pokedex-filter-caught + span").textContent = text.filterCaught;
+    const selectedProgress = progressFilterMenu.querySelector('input[name="pokedex-progress-filter"]:checked');
+    const selectedLabel = selectedProgress && selectedProgress.nextElementSibling;
+    if (selectedLabel) progressFilterCurrent.textContent = selectedLabel.textContent;
     document.getElementById("pokedex-favorites-label").textContent = `★ ${text.favoritesLabel}`;
     document.getElementById("pokedex-export").innerHTML = text.exportLabel;
     document.getElementById("pokedex-import-button").innerHTML = text.importLabel;

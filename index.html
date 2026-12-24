@@ -132,18 +132,25 @@
             <span class="sr-only" id="pokedex-search-label">Search Pokémon</span>
             <input class="search" id="pokedex-search" type="search" placeholder="Pokémon name or number (e.g. Pikachu or 25)" autocomplete="off" aria-labelledby="pokedex-search-label">
           </label>
-          <label class="sr-only" for="pokedex-progress-filter">
-            <span id="pokedex-progress-filter-label">Filter by progress</span>
-          </label>
-          <select id="pokedex-progress-filter" aria-labelledby="pokedex-progress-filter-label">
-            <option id="pokedex-filter-all" value="all">All Pokémon</option>
-            <option id="pokedex-filter-missing" value="missing">Missing</option>
-            <option id="pokedex-filter-caught" value="caught">Complete</option>
-          </select>
-          <label class="toggle pokedex-favorites-toggle">
-            <input id="pokedex-favorites-filter" type="checkbox">
-            <span id="pokedex-favorites-label">★ Favorites</span>
-          </label>
+          <details class="pokedex-filter-menu" id="pokedex-filter-menu">
+            <summary class="button pokedex-filter-trigger" id="pokedex-filter-trigger" aria-label="Filters">
+              <span id="pokedex-filter-current">All Pokémon</span>
+              <span class="pokedex-filter-favorites-indicator" id="pokedex-filter-favorites-indicator" aria-hidden="true" hidden>★</span>
+              <span aria-hidden="true">⌄</span>
+            </summary>
+            <div class="pokedex-filter-panel">
+              <fieldset class="pokedex-progress-options">
+                <legend id="pokedex-progress-filter-label">Filter by progress</legend>
+                <label><input id="pokedex-filter-all" type="radio" name="pokedex-progress-filter" value="all" checked><span>All Pokémon</span></label>
+                <label><input id="pokedex-filter-missing" type="radio" name="pokedex-progress-filter" value="missing"><span>Missing</span></label>
+                <label><input id="pokedex-filter-caught" type="radio" name="pokedex-progress-filter" value="caught"><span>Complete</span></label>
+              </fieldset>
+              <label class="pokedex-favorites-option">
+                <input id="pokedex-favorites-filter" type="checkbox">
+                <span id="pokedex-favorites-label">★ Favorites</span>
+              </label>
+            </div>
+          </details>
           <button class="button pokedex-check-all" id="pokedex-check-all" type="button" hidden>Alle sichtbaren abhaken</button>
           <div class="pokedex-scroll-progress" id="pokedex-scroll-progress" aria-live="polite">
             <strong id="pokedex-current-region"></strong>
@@ -153,7 +160,6 @@
         <p class="pokedex-hint" id="pokedex-hint">Im Check-Modus kannst du Pokémon antippen, um sie abzuhaken.</p>
         <p class="pokedex-results" id="pokedex-results" role="status"></p>
         <iframe class="pokedex-frame" id="pokedex-frame" src="pokedex-frame.html" title="Pokédex Pokémon cards"></iframe>
-        <p class="footer" id="pokedex-footer">Species data is bundled from PokéAPI. Sprites load directly from PokéAPI's sprite repository. Progress is saved separately from the Medal Tracker.</p>
       </section>
     </main>
   </div>
