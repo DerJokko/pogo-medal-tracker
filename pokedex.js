@@ -7,7 +7,10 @@
   const homeButton = document.getElementById("tool-home-button");
   const settingsPopover = document.getElementById("settings-popover");
   const settingsToggle = document.getElementById("settings-toggle");
-  const regionsElement = document.getElementById("pokedex-regions");
+  const regionsFrame = document.getElementById("pokedex-frame");
+  let regionsElement = null;
+  let regionsFrameWindow = null;
+  let initializedFrameDocument = null;
   const toolbarElement = document.querySelector(".pokedex-toolbar");
   const currentRegionElement = document.getElementById("pokedex-current-region");
   const regionProgressElement = document.getElementById("pokedex-region-progress");
@@ -111,7 +114,8 @@
       imported: "Pokédex save imported.", exported: "Pokédex save exported.",
       resetDone: "Pokédex progress and favorites reset.", saveError: "Could not save the Pokédex. Check this browser's storage settings.",
       invalidFile: "This file is not a valid Pokédex save.", invalidEntries: "The save contains invalid Pokémon entries.",
-      loadError: "Could not load the bundled Pokédex data."
+      loadError: "Could not load the bundled Pokédex data.",
+      frameLoadError: "Could not load the Pokémon card list."
     },
     de: {
       title: "Pokédex — Pokémon-GO-Tools", eyebrow: "Pokémon-Sammlung", pageTitle: "Pokédex",
@@ -159,7 +163,8 @@
       imported: "Pokédex-Spielstand importiert.", exported: "Pokédex-Spielstand exportiert.",
       resetDone: "Pokédex-Fortschritt und Favoriten zurückgesetzt.", saveError: "Pokédex konnte nicht gespeichert werden. Prüfe die Speichereinstellungen des Browsers.",
       invalidFile: "Diese Datei ist kein gültiger Pokédex-Spielstand.", invalidEntries: "Der Spielstand enthält ungültige Pokémon-Einträge.",
-      loadError: "Die lokal eingebundenen Pokédex-Daten konnten nicht geladen werden."
+      loadError: "Die lokal eingebundenen Pokédex-Daten konnten nicht geladen werden.",
+      frameLoadError: "Die Pokémon-Karten konnten nicht geladen werden."
     }
   };
   let language = localStorage.getItem("pokemon-go-medal-tracker-language") === "de" ? "de" : "en";
@@ -247,18 +252,13 @@
   }
 
   function updateStickyRegion() {
-    const isPinned = toolbarElement.getBoundingClientRect().top <= 0 && document.body.dataset.tool === "pokedex";
-    toolbarElement.classList.toggle("is-scrolling", isPinned);
-    if (!isPinned) {
-      toolbarElement.classList.remove("has-current-region");
-      return;
-    }
-    const toolbarBottom = toolbarElement.getBoundingClientRect().bottom;
+    if (!regionsElement || !regionsFrameWindow) return;
+    const regionMarker = regionsFrame.clientHeight / 2;
     const sections = [...regionsElement.querySelectorAll(".pokedex-region")];
     const activeSection = sections.find((section) => {
       const bounds = section.getBoundingClientRect();
-      return bounds.top <= toolbarBottom && bounds.bottom > toolbarBottom;
-    }) || sections.find((section) => section.getBoundingClientRect().top > toolbarBottom) || sections[sections.length - 1];
+      return bounds.top <= regionMarker && bounds.bottom > regionMarker;
+    }) || sections.find((section) => section.getBoundingClientRect().top > regionMarker) || sections[sections.length - 1];
     if (!activeSection) {
       toolbarElement.classList.remove("has-current-region");
       return;
@@ -275,6 +275,7 @@
   }
 
   function render() {
+    if (!regionsElement || !regionsFrameWindow) return;
     if (!pokemon.length) {
       visiblePokemon = [];
       updateCheckAllButton();
@@ -303,6 +304,7 @@
       .replace("{total}", formatNumber(pokemon.length));
     if (!visiblePokemon.length) {
       regionsElement.innerHTML = `<div class="empty-state">${escaped(currentStrings().noResults)}</div>`;
+      regionsFrameWindow.scrollTo(0, 0);
       updateCount();
       updateCheckAllButton();
       updateStickyRegion();
@@ -313,6 +315,7 @@
       if (!groups.has(entry.regionOrder)) groups.set(entry.regionOrder, []);
       groups.get(entry.regionOrder).push(entry);
     }
+    const scrollTop = regionsFrameWindow.scrollY;
     regionsElement.innerHTML = [...groups.entries()].map(([regionOrder, entries]) => {
       const regionName = regionNames[language][regionOrder] || `Generation ${entries[0].generation}`;
       return `<section class="pokedex-region" data-region-order="${regionOrder}" aria-labelledby="region-${regionOrder}">
@@ -330,6 +333,7 @@
         }).join("")}</div>
       </section>`;
     }).join("");
+    regionsFrameWindow.scrollTo(0, scrollTop);
     updateCount();
     updateCheckAllButton();
     updateStickyRegion();
@@ -460,7 +464,7 @@
     render();
   });
 
-  regionsElement.addEventListener("click", (event) => {
+  function handlePokemonCardClick(event) {
     const card = event.target.closest(".pokemon-card");
     if (!card) return;
     const entry = pokemon.find((item) => item.id === Number(card.dataset.pokemonId));
@@ -473,7 +477,7 @@
     } else {
       showPokemon(entry);
     }
-  });
+  }
 
   function setCheckMode(enabled) {
     checkMode = enabled;
@@ -499,8 +503,32 @@
   searchInput.addEventListener("input", render);
   progressFilter.addEventListener("change", render);
   favoritesFilter.addEventListener("change", render);
-  window.addEventListener("scroll", updateStickyRegion, { passive: true });
   window.addEventListener("resize", updateStickyRegion, { passive: true });
+  function initializeRegionsFrame() {
+    const frameDocument = regionsFrame.contentDocument;
+    if (!frameDocument || frameDocument === initializedFrameDocument) return;
+    const frameRegionsElement = frameDocument.getElementById("pokedex-regions");
+    if (!frameRegionsElement) {
+      if (frameDocument.URL !== "about:blank") {
+        console.error("Could not find the Pokédex card list in its iframe.");
+        resultsElement.textContent = currentStrings().frameLoadError;
+      }
+      return;
+    }
+    initializedFrameDocument = frameDocument;
+    regionsElement = frameRegionsElement;
+    regionsFrameWindow = regionsFrame.contentWindow;
+    frameDocument.documentElement.lang = language;
+    regionsElement.addEventListener("click", handlePokemonCardClick);
+    regionsFrameWindow.addEventListener("scroll", updateStickyRegion, { passive: true });
+    render();
+  }
+  regionsFrame.addEventListener("load", initializeRegionsFrame);
+  if (regionsFrame.contentDocument
+      && regionsFrame.contentDocument.readyState === "complete"
+      && regionsFrame.contentDocument.getElementById("pokedex-regions")) {
+    initializeRegionsFrame();
+  }
   progressOpenButton.addEventListener("click", () => {
     renderRegionSummary();
     progressDialog.showModal();
@@ -520,6 +548,10 @@
     language = localStorage.getItem("pokemon-go-medal-tracker-language") === "de" ? "de" : "en";
     const text = currentStrings();
     document.documentElement.lang = language;
+    regionsFrame.title = language === "de" ? "Pokédex-Pokémon-Karten" : "Pokédex Pokémon cards";
+    if (regionsFrame.contentDocument && regionsFrame.contentDocument.documentElement) {
+      regionsFrame.contentDocument.documentElement.lang = language;
+    }
     if (document.body.dataset.tool === "pokedex") document.title = text.title;
     document.getElementById("tool-home-title").textContent = text.homeTitle;
     document.getElementById("tool-home-subtitle").textContent = text.homeSubtitle;
@@ -673,9 +705,6 @@
   document.body.dataset.tool = "home";
   updateLanguage();
   document.title = "Pokémon GO Tools";
-  if (!pokemon.length) {
-    console.error("Bundled Pokédex data is missing or empty.");
-    regionsElement.textContent = currentStrings().loadError;
-  }
+  if (!pokemon.length) console.error("Bundled Pokédex data is missing or empty.");
   if (!wildSnapshotLoaded) console.error("Bundled wild-availability data is missing or invalid.");
 })();
