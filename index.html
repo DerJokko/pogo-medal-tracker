@@ -136,7 +136,7 @@
             <summary class="button pokedex-filter-trigger" id="pokedex-filter-trigger" aria-label="Filters">
               <span id="pokedex-filter-current">All Pokémon</span>
               <span class="pokedex-filter-favorites-indicator" id="pokedex-filter-favorites-indicator" aria-hidden="true" hidden>★</span>
-              <span aria-hidden="true">⌄</span>
+              <span class="pokedex-filter-arrow" aria-hidden="true">⌄</span>
             </summary>
             <div class="pokedex-filter-panel">
               <fieldset class="pokedex-progress-options">
@@ -149,6 +149,16 @@
                 <input id="pokedex-favorites-filter" type="checkbox">
                 <span id="pokedex-favorites-label">★ Favorites</span>
               </label>
+              <fieldset class="pokedex-category-options">
+                <legend id="pokedex-evolution-filter-label">Evolution</legend>
+                <label><input id="pokedex-filter-evolved" type="checkbox"><span id="pokedex-filter-evolved-label">Can originate from evolution</span></label>
+                <label><input id="pokedex-filter-base" type="checkbox"><span id="pokedex-filter-base-label">Does not originate from evolution</span></label>
+              </fieldset>
+              <fieldset class="pokedex-category-options">
+                <legend id="pokedex-category-filter-label">Availability</legend>
+                <label><input id="pokedex-filter-regional" type="checkbox"><span id="pokedex-filter-regional-label">Regional Pokémon</span></label>
+                <label><input id="pokedex-filter-wild" type="checkbox"><span id="pokedex-filter-wild-label">Wild-spawn Pokémon</span></label>
+              </fieldset>
             </div>
           </details>
           <button class="button pokedex-check-all" id="pokedex-check-all" type="button" hidden>Alle sichtbaren abhaken</button>

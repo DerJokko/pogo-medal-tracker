@@ -20,6 +20,10 @@
   const progressFilterMenu = document.getElementById("pokedex-filter-menu");
   const progressFilterCurrent = document.getElementById("pokedex-filter-current");
   const favoritesFilter = document.getElementById("pokedex-favorites-filter");
+  const evolvedFilter = document.getElementById("pokedex-filter-evolved");
+  const baseFilter = document.getElementById("pokedex-filter-base");
+  const regionalFilter = document.getElementById("pokedex-filter-regional");
+  const wildFilter = document.getElementById("pokedex-filter-wild");
   const resultsElement = document.getElementById("pokedex-results");
   const countElement = document.getElementById("pokedex-count");
   const progressOpenButton = document.getElementById("pokedex-progress-open");
@@ -107,6 +111,10 @@
       searchLabel: "Search Pokémon", searchPlaceholder: "Pokémon name or number (e.g. Pikachu or 25)",
       filterLabel: "Filter by progress", filterAll: "All Pokémon", filterMissing: "Missing", filterCaught: "Complete",
       favoritesLabel: "Favorites", addFavorite: "Add to favorites", removeFavorite: "Remove from favorites",
+      evolutionFilterLabel: "Evolution", evolvedFilterLabel: "Can originate from evolution",
+      baseFilterLabel: "Does not originate from evolution",
+      categoryFilterLabel: "Availability", regionalFilterLabel: "Regional Pokémon", wildFilterLabel: "Wild-spawn Pokémon",
+      filterCount: "{count} {countLabel}", filterCountLabelSingular: "Filter", filterCountLabelPlural: "Filters",
       regionProgress: "{caught} / {total} caught",
       countLabel: "Registered · by region", countAriaLabel: "View registered Pokémon by region",
       regionOverviewTitle: "Pokédex progress by region", regionOverviewDescription: "Registered Pokémon in each region.",
@@ -160,6 +168,10 @@
       searchLabel: "Pokémon suchen", searchPlaceholder: "Name oder Nummer (z. B. Pikachu oder 25)",
       filterLabel: "Nach Fortschritt filtern", filterAll: "Alle Pokémon", filterMissing: "Fehlende", filterCaught: "Vollständige",
       favoritesLabel: "Favoriten", addFavorite: "Zu Favoriten hinzufügen", removeFavorite: "Aus Favoriten entfernen",
+      evolutionFilterLabel: "Entwicklung", evolvedFilterLabel: "Entsteht aus einer Entwicklung",
+      baseFilterLabel: "Entsteht nicht aus einer Entwicklung",
+      categoryFilterLabel: "Verfügbarkeit", regionalFilterLabel: "Regionale Pokémon", wildFilterLabel: "Wildspawn-Pokémon",
+      filterCount: "{count} Filter",
       regionProgress: "{caught} / {total} gefangen",
       countLabel: "Registriert · nach Region", countAriaLabel: "Registrierte Pokémon nach Region anzeigen",
       regionOverviewTitle: "Pokédex-Fortschritt nach Region", regionOverviewDescription: "Registrierte Pokémon in jeder Region.",
@@ -325,6 +337,29 @@
     toolbarElement.classList.add("has-current-region");
   }
 
+  function updateFilterTrigger() {
+    const selectedProgress = progressFilterMenu.querySelector('input[name="pokedex-progress-filter"]:checked');
+    const text = currentStrings();
+    let activeFilterCount = 0;
+    if (selectedProgress && selectedProgress.value !== "all") activeFilterCount += 1;
+    if (favoritesFilter.checked) activeFilterCount += 1;
+    if (evolvedFilter.checked !== baseFilter.checked) activeFilterCount += 1;
+    if (regionalFilter.checked) activeFilterCount += 1;
+    if (wildFilter.checked) activeFilterCount += 1;
+    if (activeFilterCount === 0) {
+      progressFilterCurrent.textContent = text.filterAll;
+      return;
+    }
+    if (language === "de") {
+      progressFilterCurrent.textContent = text.filterCount.replace("{count}", activeFilterCount);
+      return;
+    }
+    const countLabel = activeFilterCount === 1 ? text.filterCountLabelSingular : text.filterCountLabelPlural;
+    progressFilterCurrent.textContent = text.filterCount
+      .replace("{count}", activeFilterCount)
+      .replace("{countLabel}", countLabel);
+  }
+
   function render() {
     if (!regionsElement || !regionsFrameWindow) return;
     if (!pokemon.length) {
@@ -341,9 +376,27 @@
     const selectedProgress = progressFilterMenu.querySelector('input[name="pokedex-progress-filter"]:checked');
     const progress = selectedProgress ? selectedProgress.value : "all";
     const onlyFavorites = favoritesFilter.checked;
+    const onlyEvolved = evolvedFilter.checked;
+    const onlyBase = baseFilter.checked;
+    const onlyRegional = regionalFilter.checked;
+    const onlyWild = wildFilter.checked;
     visiblePokemon = pokemon.filter((entry) => {
       const isCaught = Boolean(caught[entry.id]);
       if ((progress === "missing" && isCaught) || (progress === "caught" && !isCaught) || (onlyFavorites && !favorites[entry.id])) return false;
+      if (onlyEvolved !== onlyBase) {
+        const canEvolveFromEvolution = Boolean(entry.evolvesFrom);
+        if (onlyEvolved && !canEvolveFromEvolution) return false;
+        if (onlyBase && canEvolveFromEvolution) return false;
+      }
+      const records = locationNotes[String(entry.id)] || [];
+      if (onlyRegional && !records.some((record) => String(record.type || "").startsWith("regional-"))) return false;
+      if (onlyWild) {
+        const isListedAsWild = wildSpecies.has(entry.id);
+        const hasWildSpawnNote = records.some((record) =>
+          ["regional-wild", "regional-raid-wild", "regional-event-wild"].includes(record.type)
+        );
+        if (!isListedAsWild && !hasWildSpawnNote) return false;
+      }
       if (!query) return true;
       if (isNumberQuery) return entry.id === Number(numberQuery);
       const regionalNames = (locationNotes[String(entry.id)] || [])
@@ -595,6 +648,17 @@
     render();
   });
   searchInput.addEventListener("input", render);
+  document.addEventListener("pointerdown", (event) => {
+    if (progressFilterMenu.open && !progressFilterMenu.contains(event.target)) {
+      progressFilterMenu.open = false;
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && progressFilterMenu.open) {
+      progressFilterMenu.open = false;
+      progressFilterMenu.querySelector("summary").focus();
+    }
+  });
   progressFilterMenu.addEventListener("change", (event) => {
     if (event.target.name === "pokedex-progress-filter") {
       const selectedProgress = progressFilterMenu.querySelector('input[name="pokedex-progress-filter"]:checked');
@@ -602,6 +666,7 @@
       if (selectedLabel) progressFilterCurrent.textContent = selectedLabel.textContent;
     }
     document.getElementById("pokedex-filter-favorites-indicator").hidden = !favoritesFilter.checked;
+    updateFilterTrigger();
     render();
   });
   window.addEventListener("resize", updateStickyRegion, { passive: true });
@@ -621,6 +686,9 @@
     regionsFrameWindow = regionsFrame.contentWindow;
     frameDocument.documentElement.lang = language;
     regionsElement.addEventListener("click", handlePokemonCardClick);
+    frameDocument.addEventListener("pointerdown", () => {
+      if (progressFilterMenu.open) progressFilterMenu.open = false;
+    });
     regionsFrameWindow.addEventListener("scroll", updateStickyRegion, { passive: true });
     render();
   }
@@ -696,9 +764,16 @@
     document.querySelector("#pokedex-filter-all + span").textContent = text.filterAll;
     document.querySelector("#pokedex-filter-missing + span").textContent = text.filterMissing;
     document.querySelector("#pokedex-filter-caught + span").textContent = text.filterCaught;
+    document.getElementById("pokedex-evolution-filter-label").textContent = text.evolutionFilterLabel;
+    document.getElementById("pokedex-filter-evolved-label").textContent = text.evolvedFilterLabel;
+    document.getElementById("pokedex-filter-base-label").textContent = text.baseFilterLabel;
+    document.getElementById("pokedex-category-filter-label").textContent = text.categoryFilterLabel;
+    document.getElementById("pokedex-filter-regional-label").textContent = text.regionalFilterLabel;
+    document.getElementById("pokedex-filter-wild-label").textContent = text.wildFilterLabel;
     const selectedProgress = progressFilterMenu.querySelector('input[name="pokedex-progress-filter"]:checked');
     const selectedLabel = selectedProgress && selectedProgress.nextElementSibling;
     if (selectedLabel) progressFilterCurrent.textContent = selectedLabel.textContent;
+    updateFilterTrigger();
     document.getElementById("pokedex-favorites-label").textContent = `★ ${text.favoritesLabel}`;
     document.getElementById("pokemon-dialog-navigation").setAttribute("aria-label", text.pokemonNavigation);
     previousPokemonButton.setAttribute("aria-label", text.previousPokemon);
