@@ -27,6 +27,8 @@
   const regionSummaryElement = document.getElementById("pokedex-region-summary");
   const dialog = document.getElementById("pokemon-dialog");
   const dialogContent = document.getElementById("pokemon-dialog-content");
+  const previousPokemonButton = document.getElementById("pokemon-previous");
+  const nextPokemonButton = document.getElementById("pokemon-next");
   const toast = document.getElementById("pokedex-toast");
   const storageKey = "pokemon-go-pokedex-v1";
   const pokemon = window.POKEDEX_DATA || [];
@@ -122,6 +124,8 @@
       familyRegistered: "Registered", familyMissing: "Not registered",
       markRegistered: "Mark as registered", removeRegistered: "Remove registered status",
       viewPokemon: "View information for",
+      pokemonNavigation: "Pokémon navigation",
+      previousPokemon: "Previous Pokémon", nextPokemon: "Next Pokémon",
       capture: "Pokémon GO availability", noHabitat: "No habitat listed",
       spawnType: "Spawn type",
       spawnLegendary: "Legendary (spawn-type overview)",
@@ -173,6 +177,8 @@
       familyRegistered: "Freigeschaltet", familyMissing: "Noch nicht freigeschaltet",
       markRegistered: "Als freigeschaltet markieren", removeRegistered: "Freischaltung entfernen",
       viewPokemon: "Informationen anzeigen für",
+      pokemonNavigation: "Pokémon-Navigation",
+      previousPokemon: "Vorheriges Pokémon", nextPokemon: "Nächstes Pokémon",
       capture: "Verfügbarkeit in Pokémon GO", noHabitat: "Kein Lebensraum angegeben",
       spawnType: "Spawn-Typ",
       spawnLegendary: "Legendär (Spawn-Typ-Übersicht)",
@@ -201,10 +207,24 @@
   let language = localStorage.getItem("pokemon-go-medal-tracker-language") === "de" ? "de" : "en";
   let checkMode = false;
   let visiblePokemon = pokemon;
+  let dialogPokemonId = null;
   let toastTimer;
 
   function currentStrings() {
     return strings[language];
+  }
+
+  function updatePokemonNavigation() {
+    const currentIndex = visiblePokemon.findIndex((entry) => entry.id === dialogPokemonId);
+    previousPokemonButton.disabled = currentIndex <= 0;
+    nextPokemonButton.disabled = currentIndex < 0 || currentIndex >= visiblePokemon.length - 1;
+  }
+
+  function navigatePokemon(direction) {
+    const currentIndex = visiblePokemon.findIndex((entry) => entry.id === dialogPokemonId);
+    const nextEntry = visiblePokemon[currentIndex + direction];
+    if (currentIndex < 0 || !nextEntry) return;
+    showPokemon(nextEntry);
   }
 
   function escaped(value) {
@@ -311,6 +331,7 @@
       visiblePokemon = [];
       updateCheckAllButton();
       regionsElement.textContent = currentStrings().loadError;
+      updatePokemonNavigation();
       updateStickyRegion();
       return;
     }
@@ -339,6 +360,7 @@
       regionsFrameWindow.scrollTo(0, 0);
       updateCount();
       updateCheckAllButton();
+      updatePokemonNavigation();
       updateStickyRegion();
       return;
     }
@@ -368,6 +390,7 @@
     regionsFrameWindow.scrollTo(0, scrollTop);
     updateCount();
     updateCheckAllButton();
+    updatePokemonNavigation();
     updateStickyRegion();
   }
 
@@ -478,6 +501,7 @@
   }
 
   function showPokemon(entry) {
+    dialogPokemonId = entry.id;
     const text = currentStrings();
     const name = language === "de" ? entry.nameDe || entry.name : entry.name;
     const isFavorite = Boolean(favorites[entry.id]);
@@ -499,6 +523,7 @@
     <section class="pokemon-info-section"><h3>${escaped(text.classification)}</h3><p>${escaped(classification)}</p></section>
     <section class="pokemon-info-section"><h3>${escaped(text.capture)}</h3>${availabilityDetails(entry, name)}</section>`;
     if (!dialog.open) dialog.showModal();
+    updatePokemonNavigation();
   }
 
   dialogContent.addEventListener("click", (event) => {
@@ -616,9 +641,32 @@
     if (event.target === progressDialog) progressDialog.close();
   });
   document.getElementById("pokemon-dialog-close").addEventListener("click", () => dialog.close());
+  previousPokemonButton.addEventListener("click", () => navigatePokemon(-1));
+  nextPokemonButton.addEventListener("click", () => navigatePokemon(1));
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
+  dialog.addEventListener("close", () => {
+    dialogPokemonId = null;
+    updatePokemonNavigation();
+  });
+  let swipeStart = null;
+  dialogContent.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch" || event.target.closest("button, a, input, select, textarea, .pokemon-evolution-family")) {
+      swipeStart = null;
+      return;
+    }
+    swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  dialogContent.addEventListener("pointerup", (event) => {
+    if (!swipeStart || swipeStart.id !== event.pointerId) return;
+    const deltaX = event.clientX - swipeStart.x;
+    const deltaY = event.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) < Math.abs(deltaY) * 1.3) return;
+    navigatePokemon(deltaX < 0 ? 1 : -1);
+  });
+  dialogContent.addEventListener("pointercancel", () => { swipeStart = null; });
 
   function updateLanguage() {
     language = localStorage.getItem("pokemon-go-medal-tracker-language") === "de" ? "de" : "en";
@@ -652,6 +700,11 @@
     const selectedLabel = selectedProgress && selectedProgress.nextElementSibling;
     if (selectedLabel) progressFilterCurrent.textContent = selectedLabel.textContent;
     document.getElementById("pokedex-favorites-label").textContent = `★ ${text.favoritesLabel}`;
+    document.getElementById("pokemon-dialog-navigation").setAttribute("aria-label", text.pokemonNavigation);
+    previousPokemonButton.setAttribute("aria-label", text.previousPokemon);
+    previousPokemonButton.title = text.previousPokemon;
+    nextPokemonButton.setAttribute("aria-label", text.nextPokemon);
+    nextPokemonButton.title = text.nextPokemon;
     document.getElementById("pokedex-export").innerHTML = text.exportLabel;
     document.getElementById("pokedex-import-button").innerHTML = text.importLabel;
     document.getElementById("pokedex-reset").innerHTML = text.resetLabel;
